@@ -249,6 +249,51 @@
                             </div>
                         </div>
 
+                        <textarea id="guideContentInput" rows="10" required
+                            placeholder="Dán nội dung hướng dẫn vào đây... Nếu bị ngắt dòng lộn xộn do copy từ PDF/Zalo, hãy bấm nút 'Làm sạch văn bản dán' ở góc trên!"
+                            class="w-full p-3.5 text-sm leading-relaxed bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-sans"></textarea>
+                        
+                        <div class="text-[11px] text-slate-400 mt-1.5 space-y-0.5">
+                            <p>• Gõ <span class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">Bước 1: ...</span> để tự tạo tiêu đề bước nổi bật.</p>
+                            <p>• Dùng <span class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">**chữ đậm**</span> để nhấn mạnh nút bấm hoặc tên tệp.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chân modal cố định luôn hiển thị rõ nút Hủy bỏ và Lưu hướng dẫn -->
+                <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 flex items-center justify-end gap-2.5 shrink-0">
+                    <button type="button" id="cancelModalBtn"
+                        class="px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm shadow-blue-600/20 transition-all">
+                        Lưu hướng dẫn
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Xác nhận Xóa (Thay thế confirm() mặc định) -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 max-w-sm w-full rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-700 fade-in">
+            <div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-1">Xóa bài hướng dẫn này?</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Hành động này không thể hoàn tác. Bạn chắc chắn muốn xóa chứ?</p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button type="button" id="cancelDeleteBtn" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                    Giữ lại
+                </button>
+                <button type="button" id="confirmDeleteBtn" class="px-4 py-2 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors">
+                    Xóa vĩnh viễn
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Cài đặt Kết nối Google Sheets -->
     <div id="sheetsSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-800 max-w-lg w-full rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden fade-in">
