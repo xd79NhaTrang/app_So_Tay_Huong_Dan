@@ -995,4 +995,231 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                             } else {
                                 guides.unshift({
                                     ...item,
-                                    id: item.id || '
+                                    id: item.id || 'guide-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5)
+                                });
+                                addedCount++;
+                            }
+                        }
+                    });
+
+                    saveGuides();
+                    renderAll();
+                    showToast(`Đã nhập dữ liệu thành công (${imported.length} bài)!`, 'success');
+                    // Đồng bộ toàn bộ danh sách vừa nhập lên Google Sheets
+                    pushAllGuidesToSheets(false);
+                } catch (err) {
+                    showToast('Tệp JSON không hợp lệ hoặc bị lỗi!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+- THIẾT LẬP SỰ KIỆN
+         */
+        function setupEventListeners() {
+            // Đổi theme
+            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+            // Nút đồng bộ lại ngay từ Google Sheets
+            document.getElementById('syncNowBtn').addEventListener('click', () => {
+                fetchGuidesFromSheets(true);
+            });
+
+            // Modal cài đặt kết nối Google Sheets
+            document.getElementById('openSheetsSettingsBtn').addEventListener('click', () => {
+                scriptUrlInput.value = getScriptUrl();
+                sheetsSettingsModal.classList.remove('hidden');
+            });
+
+            document.getElementById('closeSheetsModalBtn').addEventListener('click', () => {
+                sheetsSettingsModal.classList.add('hidden');
+            });
+
+            document.getElementById('cancelSheetsModalBtn').addEventListener('click', () => {
+                sheetsSettingsModal.classList.add('hidden');
+            });
+
+            document.getElementById('resetDefaultUrlBtn').addEventListener('click', () => {
+                scriptUrlInput.value = DEFAULT_SCRIPT_URL;
+                localStorage.removeItem(SCRIPT_URL_KEY);
+                showToast('Đã khôi phục về URL mặc định!', 'info');
+            });
+
+            document.getElementById('saveScriptUrlBtn').addEventListener('click', () => {
+                const newUrl = scriptUrlInput.value.trim();
+                if (!newUrl) {
+                    showToast('Vui lòng nhập đường dẫn Web App URL!', 'error');
+                    return;
+                }
+                localStorage.setItem(SCRIPT_URL_KEY, newUrl);
+                sheetsSettingsModal.classList.add('hidden');
+                fetchGuidesFromSheets(true);
+            });
+
+            document.getElementById('pushAllToSheetsBtn').addEventListener('click', () => {
+                pushAllGuidesToSheets(true);
+            });
+
+            // Mở modal thêm mới
+            document.getElementById('addNewBtn').addEventListener('click', openAddModal);
+            document.getElementById('closeModalBtn').addEventListener('click', closeEditorModal);
+            document.getElementById('cancelModalBtn').addEventListener('click', closeEditorModal);
+
+            // Làm sạch văn bản dán
+            document.getElementById('cleanTextBtn').addEventListener('click', () => {
+                const raw = guideContentInput.value;
+                if (!raw.trim()) {
+                    showToast('Vui lòng dán nội dung vào khung trước khi làm sạch!', 'info');
+                    return;
+                }
+                guideContentInput.value = cleanPastedText(raw);
+                showToast('Đã làm sạch và chuẩn hóa định dạng văn bản!', 'success');
+            });
+
+            // Lưu bài hướng dẫn
+            guideForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = guideIdInput.value;
+                const title = guideTitleInput.value.trim();
+                const content = guideContentInput.value.trim();
+
+                if (!title || !content) return;
+
+                let savedItem = null;
+
+                if (id) {
+                    // Cập nhật bài đã có
+                    const idx = guides.findIndex(g => g.id === id);
+                    if (idx !== -1) {
+                        savedItem = {
+                            ...guides[idx],
+                            title,
+                            content,
+                            updatedAt: new Date().toISOString()
+                        };
+                        guides[idx] = savedItem;
+                        selectedGuideId = id;
+                        showToast('Đã cập nhật bài hướng dẫn!', 'success');
+                    }
+                } else {
+                    // Tạo bài mới
+                    savedItem = {
+                        id: 'guide-' + Date.now(),
+                        title,
+                        content,
+                        updatedAt: new Date().toISOString()
+                    };
+                    guides.unshift(savedItem);
+                    selectedGuideId = savedItem.id;
+                    showToast('Đã thêm bài hướng dẫn mới!', 'success');
+                }
+
+                saveGuides();
+                closeEditorModal();
+                renderAll();
+
+                // Đẩy thay đổi lên Google Sheets
+                if (savedItem) {
+                    postToSheets({ action: 'save', item: savedItem });
+                }
+            });
+
+            // Xác nhận xóa
+            cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+            confirmDeleteBtn.addEventListener('click', () => {
+                if (guideToDeleteId) {
+                    const targetId = guideToDeleteId;
+                    guides = guides.filter(g => g.id !== targetId);
+                    saveGuides();
+                    closeDeleteModal();
+                    renderAll();
+                    showToast('Đã xóa bài hướng dẫn.', 'info');
+
+                    // Xóa dòng tương ứng trên Google Sheets
+                    postToSheets({ action: 'delete', id: targetId });
+                }
+            });
+
+            // Tìm kiếm
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', !searchQuery);
+                renderAll();
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchQuery = '';
+                clearSearchBtn.classList.add('hidden');
+                renderAll();
+                searchInput.focus();
+            });
+
+            // Dropdown Sao lưu / Phục hồi
+            const backupMenuBtn = document.getElementById('backupMenuBtn');
+            const backupDropdown = document.getElementById('backupDropdown');
+
+            backupMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                backupDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', () => {
+                backupDropdown.classList.add('hidden');
+            });
+
+            document.getElementById('exportJsonBtn').addEventListener('click', exportGuidesToJson);
+            document.getElementById('importJsonInput').addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    importGuidesFromJson(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+        }
+
+        /**
+- TIỆN ÍCH HIỂN THỊ THÔNG BÁO & FORMAT
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-800 dark:bg-slate-700 text-white'
+            };
+
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 fade-in pointer-events-auto max-w-xs sm:max-w-sm`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatDate(isoString) {
+            if (!isoString) return '';
+            const date = new Date(isoString);
+            return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        // Khởi chạy ứng dụng khi tải xong trang
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
