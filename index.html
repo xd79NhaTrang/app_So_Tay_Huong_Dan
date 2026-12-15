@@ -211,9 +211,9 @@
         </button>
     </footer>
 
-    <!-- Modal Nhập Mật Khẩu Bảo Vệ Edit Code HTML -->
+    <!-- Modal Nhập Mật Khẩu & Gán Link Cho Nút Edit Code HTML -->
     <div id="editCodePasswordModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 max-w-sm w-full rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-700 fade-in">
+        <div class="bg-white dark:bg-slate-800 max-w-md w-full rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-700 fade-in">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -222,8 +222,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-slate-800 dark:text-white">Xác thực quyền truy cập</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Nhập mật khẩu để mở trình sửa mã HTML</p>
+                        <h3 class="text-base font-bold text-slate-800 dark:text-white">Edit code HTML</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Nhập mật khẩu và gán đường link chỉnh sửa</p>
                     </div>
                 </div>
                 <button type="button" id="closePasswordModalBtn" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
@@ -232,7 +232,11 @@
             </div>
 
             <form id="editCodePasswordForm" class="space-y-4">
+                <!-- Ô nhập mật khẩu -->
                 <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        Mật khẩu xác thực <span class="text-red-500">*</span>
+                    </label>
                     <div class="relative">
                         <input type="password" id="editCodePasswordInput" placeholder="Nhập mật khẩu..." required autocomplete="current-password"
                             class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
@@ -249,12 +253,29 @@
                     </p>
                 </div>
 
-                <div class="flex items-center justify-end gap-2 pt-1">
+                <!-- Ô gán đường link đích -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Đường link Edit code HTML <span class="text-red-500">*</span>
+                        </label>
+                        <button type="button" id="clearEditUrlBtn" class="text-[11px] text-slate-400 hover:text-red-500 transition-colors">
+                            Xóa link
+                        </button>
+                    </div>
+                    <input type="url" id="editCodeUrlInput" placeholder="https://github.com/user/repo/edit/main/index.html" required
+                        class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        Link sẽ tự động được lưu lại cho những lần truy cập sau.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
                     <button type="button" id="cancelPasswordModalBtn" class="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">
                         Hủy bỏ
                     </button>
                     <button type="submit" class="px-4 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition-colors">
-                        Mở liên kết
+                        Lưu link & Mở trang
                     </button>
                 </div>
             </form>
@@ -403,10 +424,11 @@
 
     <script>
         /**
-         * CẤU HÌNH ĐƯỜNG LINK & MẬT KHẨU CHO NÚT "EDIT CODE HTML"
+         * CẤU HÌNH MẬT KHẨU & LƯU LINK CHO NÚT "EDIT CODE HTML"
          */
-        const EDIT_CODE_URL = 'THAY_LINK_CUA_BAN_VAO_DAY';
-        const EDIT_CODE_PASSWORD = '219168'; // Đổi mật khẩu của bạn tại đây
+        const EDIT_CODE_PASSWORD = '219168';
+        const EDIT_CODE_URL_KEY = 'so_tay_quy_trinh_edit_code_url';
+        const DEFAULT_EDIT_CODE_URL = '';
 
         /**
          * CẤU HÌNH ĐỒNG BỘ GOOGLE SHEETS (APPS SCRIPT WEB APP URL)
@@ -494,10 +516,11 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         const sheetsSettingsModal = document.getElementById('sheetsSettingsModal');
         const scriptUrlInput = document.getElementById('scriptUrlInput');
 
-        // Edit Code Password Modal Elements
+        // Edit Code Password & URL Modal Elements
         const editCodePasswordModal = document.getElementById('editCodePasswordModal');
         const editCodePasswordForm = document.getElementById('editCodePasswordForm');
         const editCodePasswordInput = document.getElementById('editCodePasswordInput');
+        const editCodeUrlInput = document.getElementById('editCodeUrlInput');
         const editCodePasswordError = document.getElementById('editCodePasswordError');
 
         /**
@@ -506,6 +529,14 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         function getScriptUrl() {
             const customUrl = localStorage.getItem(SCRIPT_URL_KEY);
             return (customUrl && customUrl.trim()) ? customUrl.trim() : DEFAULT_SCRIPT_URL;
+        }
+
+        /**
+         * LẤY URL EDIT CODE HTML ĐÃ LƯU
+         */
+        function getSavedEditCodeUrl() {
+            const saved = localStorage.getItem(EDIT_CODE_URL_KEY);
+            return (saved && saved.trim()) ? saved.trim() : DEFAULT_EDIT_CODE_URL;
         }
 
         /**
@@ -981,6 +1012,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         function openPasswordModal() {
             editCodePasswordInput.value = '';
             editCodePasswordInput.type = 'password';
+            editCodeUrlInput.value = getSavedEditCodeUrl();
             editCodePasswordError.classList.add('hidden');
             editCodePasswordModal.classList.remove('hidden');
             setTimeout(() => editCodePasswordInput.focus(), 50);
@@ -1054,10 +1086,17 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             // Đổi theme
             document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
 
-            // Nút Edit code HTML có mật khẩu bảo vệ
+            // Nút Edit code HTML có mật khẩu bảo vệ & ô gán link
             document.getElementById('editCodeHtmlBtn').addEventListener('click', openPasswordModal);
             document.getElementById('closePasswordModalBtn').addEventListener('click', closePasswordModal);
             document.getElementById('cancelPasswordModalBtn').addEventListener('click', closePasswordModal);
+
+            // Xóa nhanh ô link
+            document.getElementById('clearEditUrlBtn').addEventListener('click', () => {
+                editCodeUrlInput.value = '';
+                localStorage.removeItem(EDIT_CODE_URL_KEY);
+                editCodeUrlInput.focus();
+            });
 
             // Ẩn/hiện ký tự mật khẩu
             document.getElementById('togglePasswordVisibilityBtn').addEventListener('click', () => {
@@ -1065,22 +1104,27 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                 editCodePasswordInput.focus();
             });
 
-            // Kiểm tra mật khẩu khi submit form
+            // Kiểm tra mật khẩu, lưu link và mở trang đích
             editCodePasswordForm.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const entered = editCodePasswordInput.value;
+                const enteredPassword = editCodePasswordInput.value;
+                const targetUrl = editCodeUrlInput.value.trim();
 
-                if (entered === EDIT_CODE_PASSWORD) {
-                    closePasswordModal();
-                    if (!EDIT_CODE_URL || EDIT_CODE_URL === 'THAY_LINK_CUA_BAN_VAO_DAY') {
-                        showToast('Bạn chưa gán đường link vào biến EDIT_CODE_URL trong code!', 'error');
-                        return;
-                    }
-                    window.open(EDIT_CODE_URL, '_blank', 'noopener,noreferrer');
-                } else {
+                if (enteredPassword !== EDIT_CODE_PASSWORD) {
                     editCodePasswordError.classList.remove('hidden');
                     editCodePasswordInput.select();
+                    return;
                 }
+
+                if (!targetUrl) {
+                    showToast('Vui lòng nhập đường link Edit code HTML!', 'error');
+                    editCodeUrlInput.focus();
+                    return;
+                }
+
+                localStorage.setItem(EDIT_CODE_URL_KEY, targetUrl);
+                closePasswordModal();
+                window.open(targetUrl, '_blank', 'noopener,noreferrer');
             });
 
             // Nút đồng bộ lại ngay từ Google Sheets
