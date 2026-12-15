@@ -88,7 +88,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
                     </span>
-                    <input type="text" id="searchInput" placeholder="Tìm tiêu đề, bước làm, thẻ..." 
+                    <input type="text" id="searchInput" placeholder="Tìm tiêu đề hoặc nội dung hướng dẫn..." 
                         class="w-full pl-9 pr-8 py-2 text-sm bg-slate-100 dark:bg-slate-700/70 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 rounded-xl outline-none transition-all">
                     <button id="clearSearchBtn" class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -150,12 +150,12 @@
     <!-- Nội dung chính -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
-        <!-- Thanh lọc theo Danh mục / Thẻ -->
-        <div class="flex items-center justify-between gap-4 mb-6">
-            <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar flex-1">
-                <!-- Các nút danh mục sẽ được render tự động bằng JS -->
-            </div>
-            <span id="guideCountBadge" class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 bg-slate-200/70 dark:bg-slate-800 px-2.5 py-1 rounded-full">
+        <!-- Thanh tiêu đề danh sách & bộ đếm số bài -->
+        <div class="flex items-center justify-between gap-4 mb-5">
+            <h2 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Danh sách hướng dẫn đã lưu
+            </h2>
+            <span id="guideCountBadge" class="text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0 bg-slate-200/80 dark:bg-slate-800 px-3 py-1 rounded-full">
                 0 bài
             </span>
         </div>
@@ -177,26 +177,26 @@
     </main>
 
     <!-- Modal Thêm / Chỉnh sửa Hướng Dẫn -->
-    <div id="editorModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-800 w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-auto fade-in">
+    <div id="editorModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col max-h-[90vh] overflow-hidden fade-in">
             <!-- Header Modal -->
-            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50 shrink-0">
                 <h2 id="modalTitle" class="font-bold text-lg text-slate-800 dark:text-white flex items-center gap-2">
                     <span class="w-2 h-6 bg-blue-600 rounded-full"></span>
                     Thêm hướng dẫn mới
                 </h2>
-                <button id="closeModalBtn" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                <button type="button" id="closeModalBtn" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
             <!-- Form nhập liệu -->
-            <form id="guideForm" class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-                <input type="hidden" id="guideIdInput">
+            <form id="guideForm" class="flex flex-col flex-1 overflow-hidden">
+                <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
+                    <input type="hidden" id="guideIdInput">
 
-                <!-- Tiêu đề & Danh mục -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="sm:col-span-2">
+                    <!-- Tiêu đề trải rộng toàn bộ chiều ngang -->
+                    <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
                             Tiêu đề hướng dẫn <span class="text-red-500">*</span>
                         </label>
@@ -204,75 +204,45 @@
                             class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
                     </div>
 
+                    <!-- Công cụ hỗ trợ soạn thảo & Làm sạch văn bản -->
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                            Danh mục / Nhóm
-                        </label>
-                        <div class="relative">
-                            <input type="text" id="guideCategoryInput" list="categorySuggestions" placeholder="Chọn hoặc gõ mới..."
-                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
-                            <datalist id="categorySuggestions">
-                                <option value="GitHub & Web">
-                                <option value="AutoCAD / LISP">
-                                <option value="Xây dựng & Kỹ thuật">
-                                <option value="Thủ thuật IT">
-                                <option value="Ghi chú cá nhân">
-                            </datalist>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Nội dung chi tiết <span class="text-red-500">*</span>
+                            </label>
+                            
+                            <!-- Thanh công cụ định dạng nhanh 3 nút -->
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" id="cleanTextBtn" title="Tự động ghép các dòng bị ngắt vụn khi copy từ PDF/Zalo/Word"
+                                    class="px-2.5 py-1 text-xs font-medium bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 dark:text-amber-300 rounded-lg flex items-center gap-1 transition-colors border border-amber-200 dark:border-amber-800/50">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                                    Làm sạch văn bản dán
+                                </button>
+
+                                <button type="button" onclick="insertFormatting('step')" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg transition-colors">
+                                    + Bước
+                                </button>
+                                <button type="button" onclick="insertFormatting('bold')" class="px-2.5 py-1 text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg transition-colors">
+                                    B
+                                </button>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Thẻ (Tags) -->
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                        Thẻ từ khóa (cách nhau bằng dấu phẩy)
-                    </label>
-                    <input type="text" id="guideTagsInput" placeholder="VD: github, hosting, html, deploy"
-                        class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
-                </div>
-
-                <!-- Công cụ hỗ trợ soạn thảo & Làm sạch văn bản -->
-                <div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            Nội dung chi tiết <span class="text-red-500">*</span>
-                        </label>
+                        <textarea id="guideContentInput" rows="10" required
+                            placeholder="Dán nội dung hướng dẫn vào đây... Nếu bị ngắt dòng lộn xộn do copy từ PDF/Zalo, hãy bấm nút 'Làm sạch văn bản dán' ở góc trên!"
+                            class="w-full p-3.5 text-sm leading-relaxed bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-sans"></textarea>
                         
-                        <!-- Thanh công cụ định dạng nhanh -->
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <button type="button" id="cleanTextBtn" title="Tự động ghép các dòng bị ngắt vụn khi copy từ PDF/Zalo/Word"
-                                class="px-2.5 py-1 text-xs font-medium bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 dark:text-amber-300 rounded-lg flex items-center gap-1 transition-colors border border-amber-200 dark:border-amber-800/50">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-                                Làm sạch văn bản dán
-                            </button>
-
-                            <button type="button" onclick="insertFormatting('step')" class="px-2 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg transition-colors">
-                                + Bước
-                            </button>
-                            <button type="button" onclick="insertFormatting('bold')" class="px-2 py-1 text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg transition-colors">
-                                B
-                            </button>
-                            <button type="button" onclick="insertFormatting('code')" class="px-2 py-1 text-xs font-mono bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg transition-colors">
-                                &lt;/&gt; Code
-                            </button>
+                        <div class="text-[11px] text-slate-400 mt-1.5 space-y-0.5">
+                            <p>• Gõ <span class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">Bước 1: ...</span> để tự tạo tiêu đề bước nổi bật.</p>
+                            <p>• Dùng <span class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">**chữ đậm**</span> để nhấn mạnh nút bấm hoặc tên tệp.</p>
                         </div>
                     </div>
-
-                    <textarea id="guideContentInput" rows="11" required
-                        placeholder="Dán nội dung hướng dẫn vào đây... Nếu bị ngắt dòng lộn xộn do copy từ PDF/Zalo, hãy bấm nút 'Làm sạch văn bản dán' ở góc trên!"
-                        class="w-full p-3.5 text-sm leading-relaxed bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-sans"></textarea>
-                    
-                    <p class="text-[11px] text-slate-400 mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
-                        <span>• Gõ <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">Bước 1: ...</code> để tự tạo tiêu đề bước nổi bật.</span>
-                        <span>• Dùng <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">**chữ đậm**</code> để nhấn mạnh nút bấm.</span>
-                        <span>• Dùng <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">`mã lệnh`</code> cho tên tệp hoặc lệnh.</span>
-                    </p>
                 </div>
 
-                <!-- Nút lưu / hủy -->
-                <div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-end gap-2.5">
+                <!-- Chân modal cố định luôn hiển thị rõ nút Hủy bỏ và Lưu hướng dẫn -->
+                <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 flex items-center justify-end gap-2.5 shrink-0">
                     <button type="button" id="cancelModalBtn"
-                        class="px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                        class="px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 rounded-xl transition-colors">
                         Hủy bỏ
                     </button>
                     <button type="submit"
@@ -315,16 +285,14 @@
             {
                 id: 'guide-github-pages-01',
                 title: 'Hướng dẫn đưa web HTML lên GitHub Pages miễn phí',
-                category: 'GitHub & Web',
-                tags: ['github', 'github pages', 'html', 'deploy', 'hosting'],
                 updatedAt: new Date().toISOString(),
                 content: `Bước 1: Tạo Repository (Kho lưu trữ) trên GitHub và tải tệp lên
 1. Truy cập **github.com** và đăng nhập (hoặc đăng ký tài khoản miễn phí nếu chưa có).
 2. Nhấn vào dấu **+** ở góc trên bên phải -> chọn **New repository**.
-3. Đặt tên cho kho lưu trữ ở mục **Repository name** (ví dụ: \`web-cua-toi\`).
+3. Đặt tên cho kho lưu trữ ở mục **Repository name** (ví dụ: **web-cua-toi**).
 4. Chọn chế độ **Public** (Công khai) -> nhấn nút màu xanh **Create repository**.
 5. Tại màn hình tiếp theo, tìm và nhấn vào dòng chữ **uploading an existing file**.
-6. Kéo thả tệp \`index.html\` (và các tệp khác nếu có) từ máy tính vào khung tải lên.
+6. Kéo thả tệp **index.html** (và các tệp khác nếu có) từ máy tính vào khung tải lên.
 7. Chờ tải xong, kéo xuống dưới và nhấn nút màu xanh **Commit changes**.
 
 Bước 2: Kích hoạt GitHub Pages để xuất bản web
@@ -332,18 +300,16 @@ Bước 2: Kích hoạt GitHub Pages để xuất bản web
 2. Ở cột menu bên trái, kéo xuống tìm và nhấn vào mục **Pages**.
 3. Tại mục **Build and deployment** -> phần **Branch**:
 - Đổi từ **None** sang **main** (hoặc **master**).
-- Giữ nguyên thư mục là \`/ (root)\`.
+- Giữ nguyên thư mục là **/ (root)**.
 - Nhấn **Save**.
 4. Chờ khoảng 1–2 phút rồi tải lại trang (**F5**). Bạn sẽ thấy một khung thông báo phía trên cùng hiện đường link trang web của bạn.`
             },
             {
                 id: 'guide-clean-text-tip-02',
                 title: 'Mẹo dùng tính năng "Làm sạch văn bản dán" khi copy từ PDF/Zalo',
-                category: 'Thủ thuật IT',
-                tags: ['mẹo sử dụng', 'chuẩn hóa', 'pdf', 'zalo'],
                 updatedAt: new Date(Date.now() - 86400000).toISOString(),
                 content: `Bước 1: Sao chép văn bản gốc bị lỗi ngắt dòng
-1. Khi bạn copy hướng dẫn từ file PDF, Word hoặc tin nhắn Zalo, văn bản thường bị ngắt xuống dòng giữa chừng hoặc số thứ tự \`1.\` nằm tách rời khỏi nội dung.
+1. Khi bạn copy hướng dẫn từ file PDF, Word hoặc tin nhắn Zalo, văn bản thường bị ngắt xuống dòng giữa chừng hoặc số thứ tự **1.** nằm tách rời khỏi nội dung.
 2. Hãy cứ copy toàn bộ đoạn văn bản đó như bình thường.
 
 Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
@@ -361,14 +327,12 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         // Trạng thái ứng dụng
         let guides = [];
         let selectedGuideId = null;
-        let activeCategory = 'Tất cả';
         let searchQuery = '';
         let guideToDeleteId = null;
 
         // Các phần tử DOM
         const guideListContainer = document.getElementById('guideListContainer');
         const guideDetailContainer = document.getElementById('guideDetailContainer');
-        const categoryFilterBar = document.getElementById('categoryFilterBar');
         const guideCountBadge = document.getElementById('guideCountBadge');
         const searchInput = document.getElementById('searchInput');
         const clearSearchBtn = document.getElementById('clearSearchBtn');
@@ -379,8 +343,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         const guideForm = document.getElementById('guideForm');
         const guideIdInput = document.getElementById('guideIdInput');
         const guideTitleInput = document.getElementById('guideTitleInput');
-        const guideCategoryInput = document.getElementById('guideCategoryInput');
-        const guideTagsInput = document.getElementById('guideTagsInput');
         const guideContentInput = document.getElementById('guideContentInput');
 
         // Delete Modal Elements
@@ -535,8 +497,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                 replacement = `${start > 0 ? '\n\n' : ''}Bước ${nextNum}: ${selected || 'Tiêu đề bước làm'}`;
             } else if (type === 'bold') {
                 replacement = `**${selected || 'văn bản in đậm'}**`;
-            } else if (type === 'code') {
-                replacement = `\`${selected || 'tên-tệp-hoặc-lệnh'}\``;
             }
 
             textarea.setRangeText(replacement, start, end, 'end');
@@ -547,67 +507,21 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
          * RENDER GIAO DIỆN CHÍNH
          */
         function renderAll() {
-            renderCategories();
             const filtered = getFilteredGuides();
             renderGuideList(filtered);
             renderGuideDetail(filtered);
         }
 
-        // Lọc bài theo danh mục & từ khóa tìm kiếm
+        // Lọc bài theo từ khóa tìm kiếm (chỉ tìm trong Tiêu đề và Nội dung)
         function getFilteredGuides() {
             return guides.filter(guide => {
-                const matchCategory = activeCategory === 'Tất cả' || guide.category === activeCategory;
-                if (!matchCategory) return false;
-
                 if (!searchQuery.trim()) return true;
                 const q = searchQuery.toLowerCase();
                 const inTitle = guide.title.toLowerCase().includes(q);
                 const inContent = guide.content.toLowerCase().includes(q);
-                const inCategory = (guide.category || '').toLowerCase().includes(q);
-                const inTags = (guide.tags || []).some(t => t.toLowerCase().includes(q));
-                return inTitle || inContent || inCategory || inTags;
+                return inTitle || inContent;
             });
         }
-
-        // Render thanh danh mục
-        function renderCategories() {
-            const categories = ['Tất cả'];
-            guides.forEach(g => {
-                if (g.category && !categories.includes(g.category)) {
-                    categories.push(g.category);
-                }
-            });
-
-            if (!categories.includes(activeCategory)) {
-                activeCategory = 'Tất cả';
-            }
-
-            categoryFilterBar.innerHTML = categories.map(cat => {
-                const isActive = cat === activeCategory;
-                const count = cat === 'Tất cả' 
-                    ? guides.length 
-                    : guides.filter(g => g.category === cat).length;
-
-                return `
-                    <button onclick="selectCategory('${escapeHtml(cat)}')"
-                        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                            isActive 
-                            ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20' 
-                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
-                        }">
-                        <span>${escapeHtml(cat)}</span>
-                        <span class="text-[11px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">
-                            ${count}
-                        </span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        window.selectCategory = function(cat) {
-            activeCategory = cat;
-            renderAll();
-        };
 
         // Render danh sách thẻ bài bên trái
         function renderGuideList(filteredGuides) {
@@ -636,7 +550,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
 
             guideListContainer.innerHTML = filteredGuides.map(guide => {
                 const isSelected = guide.id === selectedGuideId;
-                const previewText = guide.content.replace(/[#*`]/g, '').slice(0, 110) + (guide.content.length > 110 ? '...' : '');
+                const previewText = guide.content.replace(/\*\*/g, '').slice(0, 115) + (guide.content.length > 115 ? '...' : '');
                 const dateStr = formatDate(guide.updatedAt);
 
                 return `
@@ -646,15 +560,12 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                             ? 'bg-blue-50/70 dark:bg-blue-900/20 border-blue-500 shadow-sm ring-1 ring-blue-500/30' 
                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-slate-600'
                         }">
-                        <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                                ${escapeHtml(guide.category || 'Chung')}
-                            </span>
-                            <span class="text-[11px] text-slate-400">${dateStr}</span>
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 class="font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2">
+                                ${escapeHtml(guide.title)}
+                            </h3>
+                            <span class="text-[11px] text-slate-400 shrink-0 mt-0.5">${dateStr}</span>
                         </div>
-                        <h3 class="font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-1">
-                            ${escapeHtml(guide.title)}
-                        </h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
                             ${escapeHtml(previewText)}
                         </p>
@@ -687,22 +598,12 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             }
 
             const formattedHtml = renderFormattedContent(guide.content);
-            const tagsHtml = (guide.tags || []).map(tag => `
-                <span class="px-2.5 py-0.5 text-xs rounded-md bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300">
-                    #${escapeHtml(tag)}
-                </span>
-            `).join('');
 
             guideDetailContainer.innerHTML = `
                 <div class="fade-in">
                     <!-- Thanh công cụ trên cùng của bài viết -->
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100 dark:border-slate-700">
-                        <div class="flex items-center gap-2">
-                            <span class="px-3 py-1 rounded-xl text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
-                                ${escapeHtml(guide.category || 'Chung')}
-                            </span>
-                            <span class="text-xs text-slate-400">Cập nhật: ${formatDate(guide.updatedAt)}</span>
-                        </div>
+                        <span class="text-xs text-slate-400">Cập nhật: ${formatDate(guide.updatedAt)}</span>
 
                         <!-- Các nút thao tác: Sao chép, Sửa, Xóa -->
                         <div class="flex items-center gap-1.5">
@@ -733,21 +634,13 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                     <div class="space-y-3 text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
                         ${formattedHtml}
                     </div>
-
-                    <!-- Thẻ từ khóa ở chân bài -->
-                    ${tagsHtml ? `
-                        <div class="mt-8 pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center gap-2">
-                            <span class="text-xs text-slate-400 mr-1">Thẻ:</span>
-                            ${tagsHtml}
-                        </div>
-                    ` : ''}
                 </div>
             `;
         }
 
         /**
          * BỘ PARSER CHUYỂN ĐỔI VĂN BẢN HƯỚNG DẪN SANG HTML TRỰC QUAN
-         * Nhận diện: Bước X:, Danh sách 1. 2. 3., Dấu gạch đầu dòng -, **In đậm**, `Code`
+         * Nhận diện: Bước X:, Danh sách 1. 2. 3., Dấu gạch đầu dòng -, **In đậm**
          */
         function renderFormattedContent(rawText) {
             const lines = rawText.split('\n');
@@ -757,7 +650,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                 const trimmed = line.trim();
                 if (!trimmed) return;
 
-                // Xử lý escape HTML trước, sau đó định dạng inline (**bold** và `code`)
+                // Xử lý escape HTML trước, sau đó định dạng inline (**bold**)
                 let formattedLine = formatInlineStyles(escapeHtml(trimmed));
 
                 // 1. Tiêu đề Bước (VD: "Bước 1: Tạo Repository...")
@@ -802,11 +695,10 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             return htmlOutput.join('');
         }
 
-        // Định dạng chữ đậm **text** và mã code `text`
+        // Định dạng chữ đậm **text**
         function formatInlineStyles(escapedText) {
             return escapedText
-                .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>')
-                .replace(/`(.+?)`/g, '<code class="font-mono text-[13px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700/90 text-pink-600 dark:text-pink-400 border border-slate-200/80 dark:border-slate-600">$1</code>');
+                .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>');
         }
 
         /**
@@ -816,7 +708,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             const guide = guides.find(g => g.id === id);
             if (!guide) return;
 
-            const plainText = `${guide.title.toUpperCase()}\n\n${guide.content.replace(/\*\*/g, '').replace(/`/g, '')}`;
+            const plainText = `${guide.title.toUpperCase()}\n\n${guide.content.replace(/\*\*/g, '')}`;
             
             const tempTextarea = document.createElement('textarea');
             tempTextarea.value = plainText;
@@ -842,8 +734,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             modalTitle.innerHTML = '<span class="w-2 h-6 bg-blue-600 rounded-full"></span> Thêm hướng dẫn mới';
             guideIdInput.value = '';
             guideTitleInput.value = '';
-            guideCategoryInput.value = activeCategory !== 'Tất cả' ? activeCategory : 'GitHub & Web';
-            guideTagsInput.value = '';
             guideContentInput.value = '';
             editorModal.classList.remove('hidden');
             setTimeout(() => guideTitleInput.focus(), 50);
@@ -856,8 +746,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             modalTitle.innerHTML = '<span class="w-2 h-6 bg-amber-500 rounded-full"></span> Chỉnh sửa hướng dẫn';
             guideIdInput.value = guide.id;
             guideTitleInput.value = guide.title;
-            guideCategoryInput.value = guide.category || '';
-            guideTagsInput.value = (guide.tags || []).join(', ');
             guideContentInput.value = guide.content;
             editorModal.classList.remove('hidden');
         };
@@ -961,11 +849,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                 e.preventDefault();
                 const id = guideIdInput.value;
                 const title = guideTitleInput.value.trim();
-                const category = guideCategoryInput.value.trim() || 'Chung';
-                const tags = guideTagsInput.value
-                    .split(',')
-                    .map(t => t.trim())
-                    .filter(Boolean);
                 const content = guideContentInput.value.trim();
 
                 if (!title || !content) return;
@@ -977,8 +860,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                         guides[idx] = {
                             ...guides[idx],
                             title,
-                            category,
-                            tags,
                             content,
                             updatedAt: new Date().toISOString()
                         };
@@ -990,14 +871,11 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                     const newGuide = {
                         id: 'guide-' + Date.now(),
                         title,
-                        category,
-                        tags,
                         content,
                         updatedAt: new Date().toISOString()
                     };
                     guides.unshift(newGuide);
                     selectedGuideId = newGuide.id;
-                    activeCategory = 'Tất cả';
                     showToast('Đã thêm bài hướng dẫn mới!', 'success');
                 }
 
