@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sổ Tay Quy Trình & Hướng Dẫn</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter từ Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Cấu hình Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Tùy chỉnh thanh cuộn mượt mà */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.8);
+        }
+
+        /* Hiệu ứng chuyển đổi mượt */
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Thanh điều hướng trên cùng (Header) -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Logo & Tiêu đề -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight">Sổ Tay Quy Trình</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Lưu trữ & Chuẩn hóa hướng dẫn</p>
+                </div>
+            </div>
+
+            <!-- Thanh tìm kiếm nhanh -->
+            <div class="flex-1 max-w-md mx-2">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </span>
+                    <input type="text" id="searchInput" placeholder="Tìm tiêu đề, bước làm, thẻ..." 
+                        class="w-full pl-9 pr-8 py-2 text-sm bg-slate-100 dark:bg-slate-700/70 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 rounded-xl outline-none transition-all">
+                    <button id="clearSearchBtn" class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Các nút chức năng chính -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Nút Sao lưu / Phục hồi -->
+                <div class="relative" id="backupDropdownContainer">
+                    <button id="backupMenuBtn" title="Sao lưu & Phục hồi dữ liệu"
+                        class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5 text-sm font-medium">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                        <span class="hidden md:inline">Dữ liệu</span>
+                    </button>
+                    <!-- Menu thả xuống Backup/Restore -->
+                    <div id="backupDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 fade-in">
+                        <button id="exportJsonBtn" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700/60 flex items-center gap-2.5 text-slate-700 dark:text-slate-200">
+                            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Xuất sao lưu (.JSON)
+                        </button>
+                        <label class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700/60 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 cursor-pointer">
+                            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            Nhập dữ liệu (.JSON)
+                            <input type="file" id="importJsonInput" accept=".json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Nút Chuyển đổi Sáng / Tối -->
+                <button id="themeToggleBtn" title="Đổi giao diện Sáng/Tối"
+                    class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    <!-- Icon Mặt trời (hiện ở Dark mode) -->
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <!-- Icon Mặt trăng (hiện ở Light mode) -->
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+
+                <!-- Nút Thêm bài mới -->
+                <button id="addNewBtn"
+                    class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white px-3.5 py-2 rounded-xl font-medium text-sm shadow-sm shadow-blue-600/20 flex items-center gap-1.5 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Thêm hướng dẫn</span>
+                    <span class="sm:hidden">Mới</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Thanh lọc theo Danh mục / Thẻ -->
+        <div class="flex items-center justify-between gap-4 mb-6">
+            <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar flex-1">
+                <!-- Các nút danh mục sẽ được render tự động bằng JS -->
+            </div>
+            <span id="guideCountBadge" class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 bg-slate-200/70 dark:bg-slate-800 px-2.5 py-1 rounded-full">
+                0 bài
+            </span>
+        </div>
+
+        <!-- Bố cục 2 cột trên Desktop: Danh sách bên trái, Xem chi tiết bên phải -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Cột trái: Danh sách các bài hướng dẫn -->
+            <div id="guideListContainer" class="lg:col-span-5 space-y-3">
+                <!-- Thẻ bài hướng dẫn được render tại đây -->
+            </div>
+
+            <!-- Cột phải: Khung xem chi tiết nội dung hướng dẫn -->
+            <div id="guideDetailContainer" class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 sm:p-7 lg:sticky lg:top-22 min-h-[420px]">
+                <!-- Nội dung chi tiết bài đang chọn sẽ hiển thị tại đây -->
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal Thêm / Chỉnh sửa Hướng Dẫn -->
+    <div id="editorModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-800 w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-auto fade-in">
+            <!-- Header Modal -->
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+                <h2 id="modalTitle" class="font-bold text-lg text-slate-800 dark:text-white flex items-center gap-2">
+                    <span class="w-2 h-6 bg-blue-600 rounded-full"></span>
+                    Thêm hướng dẫn mới
+                </h2>
+                <button id="closeModalBtn" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Form nhập liệu -->
+            <form id="guideForm" class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="guideIdInput">
+
+                <!-- Tiêu đề & Danh mục -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                            Tiêu đề hướng dẫn <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="guideTitleInput" required placeholder="VD: Cách đưa web HTML lên GitHub Pages"
+                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                            Danh mục / Nhóm
+                        </label>
+                        <div class="relative">
+                            <input type="text" id="guideCategoryInput" list="categorySuggestions" placeholder="Chọn hoặc gõ mới..."
+                                class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                            <datalist id="categorySuggestions">
+                                <option value="GitHub & Web">
+                                <option value="AutoCAD / LISP">
+                                <option value="Xây dựng & Kỹ thuật">
+                                <option value="Thủ thuật IT">
+                                <option value="Ghi chú cá nhân">
+                            </datalist>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thẻ (Tags) -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        Thẻ từ khóa (cách nhau bằng dấu phẩy)
+                    </label>
+                    <input type="text" id="guideTagsInput" placeholder="VD: github, hosting, html, deploy"
+                        class="w-full px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                </div>
+
+                <!-- Công cụ hỗ trợ soạn thảo & Làm sạch văn bản -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Nội dung chi tiết <span class="text-red-500">*</span>
+                        </label>
+                        
+                        <!-- Thanh công cụ định dạng nhanh -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" id="cleanTextBtn" title="Tự động ghép các dòng bị ngắt vụn khi copy từ PDF/Zalo/Word"
+                                class="px-2.5 py-1 text-xs font-medium bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 dark:text-amber-300 rounded-lg flex items-center gap-1 transition-colors border border-amber-200 dark:border-amber-800/50">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                                Làm sạch văn bản dán
+                            </button>
+
+                            <button type="button" onclick="insertFormatting('step')" class="px-2 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg transition-colors">
+                                + Bước
+                            </button>
+                            <button type="button" onclick="insertFormatting('bold')" class="px-2 py-1 text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg transition-colors">
+                                B
+                            </button>
+                            <button type="button" onclick="insertFormatting('code')" class="px-2 py-1 text-xs font-mono bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-lg transition-colors">
+                                &lt;/&gt; Code
+                            </button>
+                        </div>
+                    </div>
+
+                    <textarea id="guideContentInput" rows="11" required
+                        placeholder="Dán nội dung hướng dẫn vào đây... Nếu bị ngắt dòng lộn xộn do copy từ PDF/Zalo, hãy bấm nút 'Làm sạch văn bản dán' ở góc trên!"
+                        class="w-full p-3.5 text-sm leading-relaxed bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-sans"></textarea>
+                    
+                    <p class="text-[11px] text-slate-400 mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                        <span>• Gõ <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">Bước 1: ...</code> để tự tạo tiêu đề bước nổi bật.</span>
+                        <span>• Dùng <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">**chữ đậm**</code> để nhấn mạnh nút bấm.</span>
+                        <span>• Dùng <code class="bg-slate-100 dark:bg-slate-700 px-1 rounded">`mã lệnh`</code> cho tên tệp hoặc lệnh.</span>
+                    </p>
+                </div>
+
+                <!-- Nút lưu / hủy -->
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center justify-end gap-2.5">
+                    <button type="button" id="cancelModalBtn"
+                        class="px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm shadow-blue-600/20 transition-all">
+                        Lưu hướng dẫn
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Xác nhận Xóa (Thay thế confirm() mặc định) -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 max-w-sm w-full rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-700 fade-in">
+            <div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-1">Xóa bài hướng dẫn này?</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Hành động này không thể hoàn tác. Bạn chắc chắn muốn xóa chứ?</p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button id="cancelDeleteBtn" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                    Giữ lại
+                </button>
+                <button id="confirmDeleteBtn" class="px-4 py-2 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors">
+                    Xóa vĩnh viễn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo nổi (Toast Notification) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * DỮ LIỆU MẪU MẶC ĐỊNH
+         * Bao gồm bài hướng dẫn đưa web lên GitHub Pages của người dùng đã được chuẩn hóa sạch đẹp
+         */
+        const DEFAULT_GUIDES = [
+            {
+                id: 'guide-github-pages-01',
+                title: 'Hướng dẫn đưa web HTML lên GitHub Pages miễn phí',
+                category: 'GitHub & Web',
+                tags: ['github', 'github pages', 'html', 'deploy', 'hosting'],
+                updatedAt: new Date().toISOString(),
+                content: `Bước 1: Tạo Repository (Kho lưu trữ) trên GitHub và tải tệp lên
+1. Truy cập **github.com** và đăng nhập (hoặc đăng ký tài khoản miễn phí nếu chưa có).
+2. Nhấn vào dấu **+** ở góc trên bên phải -> chọn **New repository**.
+3. Đặt tên cho kho lưu trữ ở mục **Repository name** (ví dụ: \`web-cua-toi\`).
+4. Chọn chế độ **Public** (Công khai) -> nhấn nút màu xanh **Create repository**.
+5. Tại màn hình tiếp theo, tìm và nhấn vào dòng chữ **uploading an existing file**.
+6. Kéo thả tệp \`index.html\` (và các tệp khác nếu có) từ máy tính vào khung tải lên.
+7. Chờ tải xong, kéo xuống dưới và nhấn nút màu xanh **Commit changes**.
+
+Bước 2: Kích hoạt GitHub Pages để xuất bản web
+1. Trong kho lưu trữ của bạn, nhấn vào tab **Settings** (Cài đặt) ở thanh menu phía trên.
+2. Ở cột menu bên trái, kéo xuống tìm và nhấn vào mục **Pages**.
+3. Tại mục **Build and deployment** -> phần **Branch**:
+- Đổi từ **None** sang **main** (hoặc **master**).
+- Giữ nguyên thư mục là \`/ (root)\`.
+- Nhấn **Save**.
+4. Chờ khoảng 1–2 phút rồi tải lại trang (**F5**). Bạn sẽ thấy một khung thông báo phía trên cùng hiện đường link trang web của bạn.`
+            },
+            {
+                id: 'guide-clean-text-tip-02',
+                title: 'Mẹo dùng tính năng "Làm sạch văn bản dán" khi copy từ PDF/Zalo',
+                category: 'Thủ thuật IT',
+                tags: ['mẹo sử dụng', 'chuẩn hóa', 'pdf', 'zalo'],
+                updatedAt: new Date(Date.now() - 86400000).toISOString(),
+                content: `Bước 1: Sao chép văn bản gốc bị lỗi ngắt dòng
+1. Khi bạn copy hướng dẫn từ file PDF, Word hoặc tin nhắn Zalo, văn bản thường bị ngắt xuống dòng giữa chừng hoặc số thứ tự \`1.\` nằm tách rời khỏi nội dung.
+2. Hãy cứ copy toàn bộ đoạn văn bản đó như bình thường.
+
+Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
+1. Nhấn nút **Thêm hướng dẫn** ở góc trên bên phải màn hình.
+2. Dán văn bản vào ô **Nội dung chi tiết**.
+3. Nhấn nút màu vàng **Làm sạch văn bản dán** ngay phía trên khung soạn thảo.
+4. Hệ thống sẽ tự động ghép các dòng bị ngắt vụn, gom số thứ tự về đúng đầu dòng và định dạng lại các mục **Bước 1, Bước 2...** gọn gàng.`
+            }
+        ];
+
+        // Khóa lưu trữ trong LocalStorage
+        const STORAGE_KEY = 'so_tay_quy_trinh_data_v1';
+        const THEME_KEY = 'so_tay_quy_trinh_theme';
+
+        // Trạng thái ứng dụng
+        let guides = [];
+        let selectedGuideId = null;
+        let activeCategory = 'Tất cả';
+        let searchQuery = '';
+        let guideToDeleteId = null;
+
+        // Các phần tử DOM
+        const guideListContainer = document.getElementById('guideListContainer');
+        const guideDetailContainer = document.getElementById('guideDetailContainer');
+        const categoryFilterBar = document.getElementById('categoryFilterBar');
+        const guideCountBadge = document.getElementById('guideCountBadge');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        
+        // Modal Elements
+        const editorModal = document.getElementById('editorModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const guideForm = document.getElementById('guideForm');
+        const guideIdInput = document.getElementById('guideIdInput');
+        const guideTitleInput = document.getElementById('guideTitleInput');
+        const guideCategoryInput = document.getElementById('guideCategoryInput');
+        const guideTagsInput = document.getElementById('guideTagsInput');
+        const guideContentInput = document.getElementById('guideContentInput');
+
+        // Delete Modal Elements
+        const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+        /**
+         * KHỞI TẠO ỨNG DỤNG
+         */
+        function initApp() {
+            initTheme();
+            loadGuides();
+            setupEventListeners();
+            renderAll();
+        }
+
+        /**
+         * QUẢN LÝ GIAO DIỆN SÁNG / TỐI
+         */
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        }
+
+        /**
+         * LƯU VÀ TẢI DỮ LIỆU TỪ LOCALSTORAGE
+         */
+        function loadGuides() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    guides = JSON.parse(raw);
+                } else {
+                    guides = [...DEFAULT_GUIDES];
+                    saveGuides();
+                }
+            } catch (err) {
+                console.error('Lỗi đọc dữ liệu:', err);
+                guides = [...DEFAULT_GUIDES];
+            }
+
+            if (guides.length > 0) {
+                selectedGuideId = guides[0].id;
+            }
+        }
+
+        function saveGuides() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(guides));
+            } catch (err) {
+                showToast('Không thể lưu vào trình duyệt (bộ nhớ đầy)!', 'error');
+            }
+        }
+
+        /**
+         * THUẬT TOÁN LÀM SẠCH VĂN BẢN DÁN TỪ PDF / WORD / ZALO
+         * Xử lý các lỗi: số thứ tự đứng riêng 1 dòng, ngắt dòng giữa câu, khoảng trắng thừa
+         */
+        function cleanPastedText(rawText) {
+            if (!rawText) return '';
+
+            // Chuẩn hóa ký tự xuống dòng và khoảng trắng không ngắt
+            let text = rawText.replace(/\r\n/g, '\n').replace(/\u00A0/g, ' ');
+            let rawLines = text.split('\n');
+            let mergedLines = [];
+
+            for (let i = 0; i < rawLines.length; i++) {
+                let line = rawLines[i].trim();
+
+                // Bỏ qua dòng trống hoàn toàn hoặc chỉ có dấu gạch ngang rời rạc
+                if (!line) continue;
+
+                // Trường hợp 1: Dòng chỉ chứa số thứ tự như "1." hoặc "12."
+                if (/^\d+\.$/.test(line)) {
+                    let numPrefix = line;
+                    // Tìm dòng tiếp theo có nội dung để ghép vào
+                    while (i + 1 < rawLines.length && !rawLines[i + 1].trim()) {
+                        i++;
+                    }
+                    if (i + 1 < rawLines.length) {
+                        i++;
+                        line = numPrefix + ' ' + rawLines[i].trim();
+                    }
+                }
+                // Trường hợp 2: Dòng chỉ có dấu gạch đầu dòng "-" hoặc "•"
+                else if (/^[-•*]$/.test(line)) {
+                    while (i + 1 < rawLines.length && !rawLines[i + 1].trim()) {
+                        i++;
+                    }
+                    if (i + 1 < rawLines.length) {
+                        i++;
+                        let nextContent = rawLines[i].trim().replace(/^[-•*]\s*/, '');
+                        line = '- ' + nextContent;
+                    }
+                }
+
+                // Kiểm tra xem dòng hiện tại có phải là bắt đầu một mục mới không
+                const isNewSection = /^(Bước\s+\d+|Phần\s+\d+|Chương\s+\d+|\d+\.|[-•*])\s*/i.test(line);
+
+                if (mergedLines.length === 0) {
+                    mergedLines.push(line);
+                } else {
+                    let prevLine = mergedLines[mergedLines.length - 1];
+                    // Nếu dòng trước chưa kết thúc bằng dấu chấm câu (., :, !, ?) và dòng hiện tại không phải mục mới -> ghép chung dòng
+                    const prevEndsSentence = /[.:!?]$/.test(prevLine);
+                    const prevIsStepHeader = /^Bước\s+\d+/i.test(prevLine);
+
+                    if (!isNewSection && !prevEndsSentence && !prevIsStepHeader) {
+                        mergedLines[mergedLines.length - 1] = prevLine + ' ' + line;
+                    } else {
+                        mergedLines.push(line);
+                    }
+                }
+            }
+
+            // Định dạng lại khoảng cách giữa các Bước cho thoáng đẹp
+            let result = mergedLines.map((line, index) => {
+                // Thêm dòng trống trước "Bước X:" (trừ dòng đầu tiên)
+                if (index > 0 && /^Bước\s+\d+/i.test(line)) {
+                    return '\n' + line;
+                }
+                // Chuẩn hóa khoảng trắng thừa bên trong câu
+                return line.replace(/\s{2,}/g, ' ');
+            }).join('\n');
+
+            return result;
+        }
+
+        /**
+         * CHÈN ĐỊNH DẠNG NHANH VÀO TEXTAREA
+         */
+        window.insertFormatting = function(type) {
+            const textarea = guideContentInput;
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selected = textarea.value.substring(start, end);
+            let replacement = '';
+
+            if (type === 'step') {
+                const stepMatches = textarea.value.match(/Bước\s+\d+/gi);
+                const nextNum = stepMatches ? stepMatches.length + 1 : 1;
+                replacement = `${start > 0 ? '\n\n' : ''}Bước ${nextNum}: ${selected || 'Tiêu đề bước làm'}`;
+            } else if (type === 'bold') {
+                replacement = `**${selected || 'văn bản in đậm'}**`;
+            } else if (type === 'code') {
+                replacement = `\`${selected || 'tên-tệp-hoặc-lệnh'}\``;
+            }
+
+            textarea.setRangeText(replacement, start, end, 'end');
+            textarea.focus();
+        };
+
+        /**
+         * RENDER GIAO DIỆN CHÍNH
+         */
+        function renderAll() {
+            renderCategories();
+            const filtered = getFilteredGuides();
+            renderGuideList(filtered);
+            renderGuideDetail(filtered);
+        }
+
+        // Lọc bài theo danh mục & từ khóa tìm kiếm
+        function getFilteredGuides() {
+            return guides.filter(guide => {
+                const matchCategory = activeCategory === 'Tất cả' || guide.category === activeCategory;
+                if (!matchCategory) return false;
+
+                if (!searchQuery.trim()) return true;
+                const q = searchQuery.toLowerCase();
+                const inTitle = guide.title.toLowerCase().includes(q);
+                const inContent = guide.content.toLowerCase().includes(q);
+                const inCategory = (guide.category || '').toLowerCase().includes(q);
+                const inTags = (guide.tags || []).some(t => t.toLowerCase().includes(q));
+                return inTitle || inContent || inCategory || inTags;
+            });
+        }
+
+        // Render thanh danh mục
+        function renderCategories() {
+            const categories = ['Tất cả'];
+            guides.forEach(g => {
+                if (g.category && !categories.includes(g.category)) {
+                    categories.push(g.category);
+                }
+            });
+
+            if (!categories.includes(activeCategory)) {
+                activeCategory = 'Tất cả';
+            }
+
+            categoryFilterBar.innerHTML = categories.map(cat => {
+                const isActive = cat === activeCategory;
+                const count = cat === 'Tất cả' 
+                    ? guides.length 
+                    : guides.filter(g => g.category === cat).length;
+
+                return `
+                    <button onclick="selectCategory('${escapeHtml(cat)}')"
+                        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                            isActive 
+                            ? 'bg-blue-600 text-white shadow-sm shadow-blue-600/20' 
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+                        }">
+                        <span>${escapeHtml(cat)}</span>
+                        <span class="text-[11px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">
+                            ${count}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectCategory = function(cat) {
+            activeCategory = cat;
+            renderAll();
+        };
+
+        // Render danh sách thẻ bài bên trái
+        function renderGuideList(filteredGuides) {
+            guideCountBadge.textContent = `${filteredGuides.length} bài`;
+
+            if (filteredGuides.length === 0) {
+                guideListContainer.innerHTML = `
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center">
+                        <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-400 mx-auto flex items-center justify-center mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <p class="font-medium text-slate-700 dark:text-slate-200 mb-1">Không tìm thấy hướng dẫn nào</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Thử từ khóa khác hoặc tạo bài hướng dẫn mới.</p>
+                        <button onclick="openAddModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-xl transition-colors">
+                            + Tạo hướng dẫn mới
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Nếu bài đang chọn không nằm trong danh sách lọc, tự động chọn bài đầu tiên
+            if (!filteredGuides.some(g => g.id === selectedGuideId)) {
+                selectedGuideId = filteredGuides[0].id;
+            }
+
+            guideListContainer.innerHTML = filteredGuides.map(guide => {
+                const isSelected = guide.id === selectedGuideId;
+                const previewText = guide.content.replace(/[#*`]/g, '').slice(0, 110) + (guide.content.length > 110 ? '...' : '');
+                const dateStr = formatDate(guide.updatedAt);
+
+                return `
+                    <div onclick="selectGuide('${guide.id}')"
+                        class="group cursor-pointer rounded-2xl p-4 transition-all border ${
+                            isSelected 
+                            ? 'bg-blue-50/70 dark:bg-blue-900/20 border-blue-500 shadow-sm ring-1 ring-blue-500/30' 
+                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-slate-600'
+                        }">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                                ${escapeHtml(guide.category || 'Chung')}
+                            </span>
+                            <span class="text-[11px] text-slate-400">${dateStr}</span>
+                        </div>
+                        <h3 class="font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-1">
+                            ${escapeHtml(guide.title)}
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                            ${escapeHtml(previewText)}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.selectGuide = function(id) {
+            selectedGuideId = id;
+            renderAll();
+            // Trên màn hình điện thoại, cuộn mượt xuống khung xem chi tiết
+            if (window.innerWidth < 1024) {
+                guideDetailContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+
+        // Render khung xem chi tiết bên phải
+        function renderGuideDetail(filteredGuides) {
+            const guide = filteredGuides.find(g => g.id === selectedGuideId);
+
+            if (!guide) {
+                guideDetailContainer.innerHTML = `
+                    <div class="h-full min-h-[340px] flex flex-col items-center justify-center text-center text-slate-400">
+                        <svg class="w-12 h-12 mb-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <p class="text-sm">Chọn một bài hướng dẫn ở danh sách để xem chi tiết</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const formattedHtml = renderFormattedContent(guide.content);
+            const tagsHtml = (guide.tags || []).map(tag => `
+                <span class="px-2.5 py-0.5 text-xs rounded-md bg-slate-100 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300">
+                    #${escapeHtml(tag)}
+                </span>
+            `).join('');
+
+            guideDetailContainer.innerHTML = `
+                <div class="fade-in">
+                    <!-- Thanh công cụ trên cùng của bài viết -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100 dark:border-slate-700">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-xl text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                                ${escapeHtml(guide.category || 'Chung')}
+                            </span>
+                            <span class="text-xs text-slate-400">Cập nhật: ${formatDate(guide.updatedAt)}</span>
+                        </div>
+
+                        <!-- Các nút thao tác: Sao chép, Sửa, Xóa -->
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="copyGuideContent('${guide.id}')" title="Sao chép toàn bộ văn bản để gửi Zalo/Messenger"
+                                class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 flex items-center gap-1.5 transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                                Sao chép
+                            </button>
+
+                            <button onclick="openEditModal('${guide.id}')" title="Chỉnh sửa bài này"
+                                class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            </button>
+
+                            <button onclick="requestDeleteGuide('${guide.id}')" title="Xóa bài này"
+                                class="p-2 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tiêu đề lớn -->
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug mb-5">
+                        ${escapeHtml(guide.title)}
+                    </h2>
+
+                    <!-- Nội dung các bước được định dạng đẹp -->
+                    <div class="space-y-3 text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
+                        ${formattedHtml}
+                    </div>
+
+                    <!-- Thẻ từ khóa ở chân bài -->
+                    ${tagsHtml ? `
+                        <div class="mt-8 pt-4 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center gap-2">
+                            <span class="text-xs text-slate-400 mr-1">Thẻ:</span>
+                            ${tagsHtml}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        /**
+         * BỘ PARSER CHUYỂN ĐỔI VĂN BẢN HƯỚNG DẪN SANG HTML TRỰC QUAN
+         * Nhận diện: Bước X:, Danh sách 1. 2. 3., Dấu gạch đầu dòng -, **In đậm**, `Code`
+         */
+        function renderFormattedContent(rawText) {
+            const lines = rawText.split('\n');
+            let htmlOutput = [];
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                // Xử lý escape HTML trước, sau đó định dạng inline (**bold** và `code`)
+                let formattedLine = formatInlineStyles(escapeHtml(trimmed));
+
+                // 1. Tiêu đề Bước (VD: "Bước 1: Tạo Repository...")
+                if (/^Bước\s+\d+[:.-]?/i.test(trimmed)) {
+                    htmlOutput.push(`
+                        <div class="mt-5 first:mt-0 mb-2 bg-blue-50/80 dark:bg-blue-900/25 border-l-4 border-blue-600 px-3.5 py-2.5 rounded-r-xl">
+                            <h3 class="font-bold text-blue-900 dark:text-blue-200 text-base">${formattedLine}</h3>
+                        </div>
+                    `);
+                }
+                // 2. Danh sách đánh số (VD: "1. Truy cập github.com...")
+                else if (/^(\d+)\.\s+(.*)/.test(trimmed)) {
+                    const match = trimmed.match(/^(\d+)\.\s+(.*)/);
+                    const num = match[1];
+                    const body = formatInlineStyles(escapeHtml(match[2]));
+                    htmlOutput.push(`
+                        <div class="flex items-start gap-3 pl-1 py-0.5">
+                            <span class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-slate-200 dark:border-slate-600">
+                                ${num}
+                            </span>
+                            <div class="flex-1">${body}</div>
+                        </div>
+                    `);
+                }
+                // 3. Danh sách gạch đầu dòng con (VD: "- Đổi từ None sang main")
+                else if (/^[-•*]\s+(.*)/.test(trimmed)) {
+                    const match = trimmed.match(/^[-•*]\s+(.*)/);
+                    const body = formatInlineStyles(escapeHtml(match[1]));
+                    htmlOutput.push(`
+                        <div class="flex items-start gap-2.5 pl-9 py-0.5 text-slate-600 dark:text-slate-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0 mt-2"></span>
+                            <div class="flex-1">${body}</div>
+                        </div>
+                    `);
+                }
+                // 4. Đoạn văn bản thông thường
+                else {
+                    htmlOutput.push(`<p class="pl-1">${formattedLine}</p>`);
+                }
+            });
+
+            return htmlOutput.join('');
+        }
+
+        // Định dạng chữ đậm **text** và mã code `text`
+        function formatInlineStyles(escapedText) {
+            return escapedText
+                .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>')
+                .replace(/`(.+?)`/g, '<code class="font-mono text-[13px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700/90 text-pink-600 dark:text-pink-400 border border-slate-200/80 dark:border-slate-600">$1</code>');
+        }
+
+        /**
+         * SAO CHÉP NỘI DUNG VĂN BẢN (Tương thích tốt trong iframe & thiết bị di động)
+         */
+        window.copyGuideContent = function(id) {
+            const guide = guides.find(g => g.id === id);
+            if (!guide) return;
+
+            const plainText = `${guide.title.toUpperCase()}\n\n${guide.content.replace(/\*\*/g, '').replace(/`/g, '')}`;
+            
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = plainText;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.left = '-9999px';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép nội dung! Bạn có thể dán ngay vào Zalo/Messenger.', 'success');
+            } catch (err) {
+                showToast('Không thể sao chép tự động, vui lòng bôi đen văn bản.', 'error');
+            } finally {
+                document.body.removeChild(tempTextarea);
+            }
+        };
+
+        /**
+         * QUẢN LÝ MODAL THÊM / SỬA / XÓA
+         */
+        window.openAddModal = function() {
+            modalTitle.innerHTML = '<span class="w-2 h-6 bg-blue-600 rounded-full"></span> Thêm hướng dẫn mới';
+            guideIdInput.value = '';
+            guideTitleInput.value = '';
+            guideCategoryInput.value = activeCategory !== 'Tất cả' ? activeCategory : 'GitHub & Web';
+            guideTagsInput.value = '';
+            guideContentInput.value = '';
+            editorModal.classList.remove('hidden');
+            setTimeout(() => guideTitleInput.focus(), 50);
+        };
+
+        window.openEditModal = function(id) {
+            const guide = guides.find(g => g.id === id);
+            if (!guide) return;
+
+            modalTitle.innerHTML = '<span class="w-2 h-6 bg-amber-500 rounded-full"></span> Chỉnh sửa hướng dẫn';
+            guideIdInput.value = guide.id;
+            guideTitleInput.value = guide.title;
+            guideCategoryInput.value = guide.category || '';
+            guideTagsInput.value = (guide.tags || []).join(', ');
+            guideContentInput.value = guide.content;
+            editorModal.classList.remove('hidden');
+        };
+
+        function closeEditorModal() {
+            editorModal.classList.add('hidden');
+        }
+
+        window.requestDeleteGuide = function(id) {
+            guideToDeleteId = id;
+            deleteConfirmModal.classList.remove('hidden');
+        };
+
+        function closeDeleteModal() {
+            guideToDeleteId = null;
+            deleteConfirmModal.classList.add('hidden');
+        }
+
+        /**
+         * XUẤT & NHẬP DỮ LIỆU JSON (BACKUP / RESTORE)
+         */
+        function exportGuidesToJson() {
+            const dataStr = JSON.stringify(guides, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `so-tay-huong-dan-${dateTag}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Đã tải xuống tệp sao lưu dữ liệu (.JSON)!', 'success');
+        }
+
+        function importGuidesFromJson(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) {
+                        throw new Error('Định dạng tệp không hợp lệ');
+                    }
+
+                    // Gộp dữ liệu mới mà không làm trùng ID
+                    let addedCount = 0;
+                    imported.forEach(item => {
+                        if (item.title && item.content) {
+                            const existsIndex = guides.findIndex(g => g.id === item.id);
+                            if (existsIndex >= 0) {
+                                guides[existsIndex] = item;
+                            } else {
+                                guides.unshift({
+                                    ...item,
+                                    id: item.id || 'guide-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5)
+                                });
+                                addedCount++;
+                            }
+                        }
+                    });
+
+                    saveGuides();
+                    renderAll();
+                    showToast(`Đã nhập dữ liệu thành công (${imported.length} bài)!`, 'success');
+                } catch (err) {
+                    showToast('Tệp JSON không hợp lệ hoặc bị lỗi!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * THIẾT LẬP SỰ KIỆN
+         */
+        function setupEventListeners() {
+            // Đổi theme
+            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+            // Mở modal thêm mới
+            document.getElementById('addNewBtn').addEventListener('click', openAddModal);
+            document.getElementById('closeModalBtn').addEventListener('click', closeEditorModal);
+            document.getElementById('cancelModalBtn').addEventListener('click', closeEditorModal);
+
+            // Làm sạch văn bản dán
+            document.getElementById('cleanTextBtn').addEventListener('click', () => {
+                const raw = guideContentInput.value;
+                if (!raw.trim()) {
+                    showToast('Vui lòng dán nội dung vào khung trước khi làm sạch!', 'info');
+                    return;
+                }
+                guideContentInput.value = cleanPastedText(raw);
+                showToast('Đã làm sạch và chuẩn hóa định dạng văn bản!', 'success');
+            });
+
+            // Lưu bài hướng dẫn
+            guideForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = guideIdInput.value;
+                const title = guideTitleInput.value.trim();
+                const category = guideCategoryInput.value.trim() || 'Chung';
+                const tags = guideTagsInput.value
+                    .split(',')
+                    .map(t => t.trim())
+                    .filter(Boolean);
+                const content = guideContentInput.value.trim();
+
+                if (!title || !content) return;
+
+                if (id) {
+                    // Cập nhật bài đã có
+                    const idx = guides.findIndex(g => g.id === id);
+                    if (idx !== -1) {
+                        guides[idx] = {
+                            ...guides[idx],
+                            title,
+                            category,
+                            tags,
+                            content,
+                            updatedAt: new Date().toISOString()
+                        };
+                        selectedGuideId = id;
+                        showToast('Đã cập nhật bài hướng dẫn!', 'success');
+                    }
+                } else {
+                    // Tạo bài mới
+                    const newGuide = {
+                        id: 'guide-' + Date.now(),
+                        title,
+                        category,
+                        tags,
+                        content,
+                        updatedAt: new Date().toISOString()
+                    };
+                    guides.unshift(newGuide);
+                    selectedGuideId = newGuide.id;
+                    activeCategory = 'Tất cả';
+                    showToast('Đã thêm bài hướng dẫn mới!', 'success');
+                }
+
+                saveGuides();
+                closeEditorModal();
+                renderAll();
+            });
+
+            // Xác nhận xóa
+            cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+            confirmDeleteBtn.addEventListener('click', () => {
+                if (guideToDeleteId) {
+                    guides = guides.filter(g => g.id !== guideToDeleteId);
+                    saveGuides();
+                    closeDeleteModal();
+                    renderAll();
+                    showToast('Đã xóa bài hướng dẫn.', 'info');
+                }
+            });
+
+            // Tìm kiếm
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', !searchQuery);
+                renderAll();
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchQuery = '';
+                clearSearchBtn.classList.add('hidden');
+                renderAll();
+                searchInput.focus();
+            });
+
+            // Dropdown Sao lưu / Phục hồi
+            const backupMenuBtn = document.getElementById('backupMenuBtn');
+            const backupDropdown = document.getElementById('backupDropdown');
+
+            backupMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                backupDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', () => {
+                backupDropdown.classList.add('hidden');
+            });
+
+            document.getElementById('exportJsonBtn').addEventListener('click', exportGuidesToJson);
+            document.getElementById('importJsonInput').addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    importGuidesFromJson(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+        }
+
+        /**
+         * TIỆN ÍCH HIỂN THỊ THÔNG BÁO & FORMAT
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-800 dark:bg-slate-700 text-white'
+            };
+
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 fade-in pointer-events-auto max-w-xs sm:max-w-sm`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatDate(isoString) {
+            if (!isoString) return '';
+            const date = new Date(isoString);
+            return date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        // Khởi chạy ứng dụng khi tải xong trang
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
