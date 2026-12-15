@@ -197,16 +197,69 @@
         </div>
     </main>
 
-    <!-- Chân trang (Footer) chứa nút Edit code HTML ở cuối bên phải -->
+    <!-- Chân trang (Footer) chứa nút Edit code HTML ở cuối bên phải (có khóa mật khẩu) -->
     <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 mt-auto border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-end">
-        <a href="THAY_LINK_CUA_BAN_VAO_DAY" target="_blank" rel="noopener noreferrer"
+        <button type="button" id="editCodeHtmlBtn"
             class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-400 dark:hover:border-blue-500 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm transition-all">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
             </svg>
             <span>Edit code HTML</span>
-        </a>
+        </button>
     </footer>
+
+    <!-- Modal Nhập Mật Khẩu Bảo Vệ Edit Code HTML -->
+    <div id="editCodePasswordModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 max-w-sm w-full rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-700 fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800 dark:text-white">Xác thực quyền truy cập</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Nhập mật khẩu để mở trình sửa mã HTML</p>
+                    </div>
+                </div>
+                <button type="button" id="closePasswordModalBtn" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form id="editCodePasswordForm" class="space-y-4">
+                <div>
+                    <div class="relative">
+                        <input type="password" id="editCodePasswordInput" placeholder="Nhập mật khẩu..." required autocomplete="current-password"
+                            class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        <button type="button" id="togglePasswordVisibilityBtn" title="Hiện/Ẩn mật khẩu"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <p id="editCodePasswordError" class="hidden text-xs text-red-500 mt-1.5 font-medium">
+                        Mật khẩu không chính xác. Vui lòng thử lại!
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" id="cancelPasswordModalBtn" class="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit" class="px-4 py-2 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition-colors">
+                        Mở liên kết
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Modal Thêm / Chỉnh sửa Hướng Dẫn -->
     <div id="editorModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
@@ -350,14 +403,20 @@
 
     <script>
         /**
-- CẤU HÌNH ĐỒNG BỘ GOOGLE SHEETS (APPS SCRIPT WEB APP URL)
+         * CẤU HÌNH ĐƯỜNG LINK & MẬT KHẨU CHO NÚT "EDIT CODE HTML"
+         */
+        const EDIT_CODE_URL = 'THAY_LINK_CUA_BAN_VAO_DAY';
+        const EDIT_CODE_PASSWORD = '123456'; // Đổi mật khẩu của bạn tại đây
+
+        /**
+         * CẤU HÌNH ĐỒNG BỘ GOOGLE SHEETS (APPS SCRIPT WEB APP URL)
          */
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYGTIbNzAzvBiiEm93OKD6imGmLyKYT5CeENWTA5blRGov2YZd3FtOrPrBLmEvev10Sg/exec';
         const SCRIPT_URL_KEY = 'so_tay_quy_trinh_script_url';
 
         /**
-- DỮ LIỆU MẪU MẶC ĐỊNH
-- Bao gồm bài hướng dẫn đưa web lên GitHub Pages của người dùng đã được chuẩn hóa sạch đẹp
+         * DỮ LIỆU MẪU MẶC ĐỊNH
+         * Bao gồm bài hướng dẫn đưa web lên GitHub Pages của người dùng đã được chuẩn hóa sạch đẹp
          */
         const DEFAULT_GUIDES = [
             {
@@ -435,8 +494,14 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         const sheetsSettingsModal = document.getElementById('sheetsSettingsModal');
         const scriptUrlInput = document.getElementById('scriptUrlInput');
 
+        // Edit Code Password Modal Elements
+        const editCodePasswordModal = document.getElementById('editCodePasswordModal');
+        const editCodePasswordForm = document.getElementById('editCodePasswordForm');
+        const editCodePasswordInput = document.getElementById('editCodePasswordInput');
+        const editCodePasswordError = document.getElementById('editCodePasswordError');
+
         /**
-- LẤY URL GOOGLE APPS SCRIPT ĐANG HOẠT ĐỘNG
+         * LẤY URL GOOGLE APPS SCRIPT ĐANG HOẠT ĐỘNG
          */
         function getScriptUrl() {
             const customUrl = localStorage.getItem(SCRIPT_URL_KEY);
@@ -444,7 +509,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         }
 
         /**
-- CẬP NHẬT TRẠNG THÁI ĐỒNG BỘ TRÊN HEADER
+         * CẬP NHẬT TRẠNG THÁI ĐỒNG BỘ TRÊN HEADER
          */
         function setSyncStatus(state, customText) {
             if (!syncStatusDot || !syncStatusText || !syncIcon) return;
@@ -466,7 +531,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         }
 
         /**
-- ĐỒNG BỘ HAI CHIỀU VỚI GOOGLE SHEETS
+         * ĐỒNG BỘ HAI CHIỀU VỚI GOOGLE SHEETS
          */
         async function fetchGuidesFromSheets(showNotify = false) {
             const url = getScriptUrl();
@@ -482,14 +547,12 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
 
                 if (result.status === 'success' && Array.isArray(result.data)) {
                     if (result.data.length > 0) {
-                        // Sắp xếp bài mới cập nhật lên đầu
                         guides = result.data.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
                         saveGuides();
                         renderAll();
                         setSyncStatus('synced', 'Đã đồng bộ Sheets');
                         if (showNotify) showToast(`Đã tải ${guides.length} hướng dẫn từ Google Sheets!`, 'success');
                     } else {
-                        // Nếu Sheets chưa có dữ liệu, tự động đẩy dữ liệu cục bộ hiện tại lên Sheets
                         setSyncStatus('synced', 'Sheets trống - Đang khởi tạo...');
                         await pushAllGuidesToSheets(false);
                         if (showNotify) showToast('Đã khởi tạo dữ liệu lên Google Sheets!', 'success');
@@ -512,7 +575,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
 
             setSyncStatus('syncing', 'Đang lưu lên Sheets...');
             try {
-                // Sử dụng text/plain;charset=utf-8 để tránh CORS preflight OPTIONS với Google Apps Script
                 const response = await fetch(url, {
                     method: 'POST',
                     redirect: 'follow',
@@ -548,19 +610,18 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         }
 
         /**
-- KHỞI TẠO ỨNG DỤNG
+         * KHỞI TẠO ỨNG DỤNG
          */
         function initApp() {
             initTheme();
             loadGuides();
             setupEventListeners();
             renderAll();
-            // Tự động kéo dữ liệu mới nhất từ Google Sheets ngay khi mở trang
             fetchGuidesFromSheets(false);
         }
 
         /**
-- QUẢN LÝ GIAO DIỆN SÁNG / TỐI
+         * QUẢN LÝ GIAO DIỆN SÁNG / TỐI
          */
         function initTheme() {
             const savedTheme = localStorage.getItem(THEME_KEY);
@@ -577,7 +638,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         }
 
         /**
-- LƯU VÀ TẢI DỮ LIỆU TỪ LOCALSTORAGE
+         * LƯU VÀ TẢI DỮ LIỆU TỪ LOCALSTORAGE
          */
         function loadGuides() {
             try {
@@ -607,27 +668,21 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         }
 
         /**
-- THUẬT TOÁN LÀM SẠCH VĂN BẢN DÁN TỪ PDF / WORD / ZALO
-- Xử lý các lỗi: số thứ tự đứng riêng 1 dòng, ngắt dòng giữa câu, khoảng trắng thừa
+         * THUẬT TOÁN LÀM SẠCH VĂN BẢN DÁN TỪ PDF / WORD / ZALO
          */
         function cleanPastedText(rawText) {
             if (!rawText) return '';
 
-            // Chuẩn hóa ký tự xuống dòng và khoảng trắng không ngắt
             let text = rawText.replace(/\r\n/g, '\n').replace(/\u00A0/g, ' ');
             let rawLines = text.split('\n');
             let mergedLines = [];
 
             for (let i = 0; i < rawLines.length; i++) {
                 let line = rawLines[i].trim();
-
-                // Bỏ qua dòng trống hoàn toàn hoặc chỉ có dấu gạch ngang rời rạc
                 if (!line) continue;
 
-                // Trường hợp 1: Dòng chỉ chứa số thứ tự như "1." hoặc "12."
                 if (/^\d+\.$/.test(line)) {
                     let numPrefix = line;
-                    // Tìm dòng tiếp theo có nội dung để ghép vào
                     while (i + 1 < rawLines.length && !rawLines[i + 1].trim()) {
                         i++;
                     }
@@ -635,9 +690,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                         i++;
                         line = numPrefix + ' ' + rawLines[i].trim();
                     }
-                }
-                // Trường hợp 2: Dòng chỉ có dấu gạch đầu dòng "-" hoặc "•"
-                else if (/^[-•*]$/.test(line)) {
+                } else if (/^[-•*]$/.test(line)) {
                     while (i + 1 < rawLines.length && !rawLines[i + 1].trim()) {
                         i++;
                     }
@@ -648,14 +701,12 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                     }
                 }
 
-                // Kiểm tra xem dòng hiện tại có phải là bắt đầu một mục mới không
                 const isNewSection = /^(Bước\s+\d+|Phần\s+\d+|Chương\s+\d+|\d+\.|[-•*])\s*/i.test(line);
 
                 if (mergedLines.length === 0) {
                     mergedLines.push(line);
                 } else {
                     let prevLine = mergedLines[mergedLines.length - 1];
-                    // Nếu dòng trước chưa kết thúc bằng dấu chấm câu (., :, !, ?) và dòng hiện tại không phải mục mới -> ghép chung dòng
                     const prevEndsSentence = /[.:!?]$/.test(prevLine);
                     const prevIsStepHeader = /^Bước\s+\d+/i.test(prevLine);
 
@@ -667,13 +718,10 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                 }
             }
 
-            // Định dạng lại khoảng cách giữa các Bước cho thoáng đẹp
             let result = mergedLines.map((line, index) => {
-                // Thêm dòng trống trước "Bước X:" (trừ dòng đầu tiên)
                 if (index > 0 && /^Bước\s+\d+/i.test(line)) {
                     return '\n' + line;
                 }
-                // Chuẩn hóa khoảng trắng thừa bên trong câu
                 return line.replace(/\s{2,}/g, ' ');
             }).join('\n');
 
@@ -681,7 +729,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         }
 
         /**
-- CHÈN ĐỊNH DẠNG NHANH VÀO TEXTAREA
+         * CHÈN ĐỊNH DẠNG NHANH VÀO TEXTAREA
          */
         window.insertFormatting = function(type) {
             const textarea = guideContentInput;
@@ -703,7 +751,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         };
 
         /**
-- RENDER GIAO DIỆN CHÍNH
+         * RENDER GIAO DIỆN CHÍNH
          */
         function renderAll() {
             const filtered = getFilteredGuides();
@@ -711,7 +759,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             renderGuideDetail(filtered);
         }
 
-        // Lọc bài theo từ khóa tìm kiếm (chỉ tìm trong Tiêu đề và Nội dung)
         function getFilteredGuides() {
             return guides.filter(guide => {
                 if (!searchQuery.trim()) return true;
@@ -722,7 +769,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             });
         }
 
-        // Render danh sách thẻ bài bên trái
         function renderGuideList(filteredGuides) {
             guideCountBadge.textContent = `${filteredGuides.length} bài`;
 
@@ -742,7 +788,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                 return;
             }
 
-            // Nếu bài đang chọn không nằm trong danh sách lọc, tự động chọn bài đầu tiên
             if (!filteredGuides.some(g => g.id === selectedGuideId)) {
                 selectedGuideId = filteredGuides[0].id;
             }
@@ -768,13 +813,11 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         window.selectGuide = function(id) {
             selectedGuideId = id;
             renderAll();
-            // Trên màn hình điện thoại, cuộn mượt xuống khung xem chi tiết
             if (window.innerWidth < 1024) {
                 guideDetailContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         };
 
-        // Render khung xem chi tiết bên phải
         function renderGuideDetail(filteredGuides) {
             const guide = filteredGuides.find(g => g.id === selectedGuideId);
 
@@ -792,11 +835,9 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
 
             guideDetailContainer.innerHTML = `
                 <div class="fade-in">
-                    <!-- Thanh công cụ trên cùng của bài viết -->
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100 dark:border-slate-700">
                         <span class="text-xs text-slate-400">Cập nhật: ${formatDate(guide.updatedAt)}</span>
 
-                        <!-- Các nút thao tác: Sao chép, Sửa, Xóa -->
                         <div class="flex items-center gap-1.5">
                             <button onclick="copyGuideContent('${guide.id}')" title="Sao chép toàn bộ văn bản để gửi Zalo/Messenger"
                                 class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 flex items-center gap-1.5 transition-colors">
@@ -816,12 +857,10 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                         </div>
                     </div>
 
-                    <!-- Tiêu đề lớn -->
                     <h2 class="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400 leading-snug mb-5">
                         ${escapeHtml(guide.title)}
                     </h2>
 
-                    <!-- Nội dung các bước được định dạng đẹp -->
                     <div class="space-y-3 text-sm sm:text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
                         ${formattedHtml}
                     </div>
@@ -829,10 +868,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             `;
         }
 
-        /**
-- BỘ PARSER CHUYỂN ĐỔI VĂN BẢN HƯỚNG DẪN SANG HTML TRỰC QUAN
-- Nhận diện: Bước X:, Danh sách 1. 2. 3., Dấu gạch đầu dòng -, **In đậm**
-         */
         function renderFormattedContent(rawText) {
             const lines = rawText.split('\n');
             let htmlOutput = [];
@@ -841,19 +876,15 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                 const trimmed = line.trim();
                 if (!trimmed) return;
 
-                // Xử lý escape HTML trước, sau đó định dạng inline (**bold**)
                 let formattedLine = formatInlineStyles(escapeHtml(trimmed));
 
-                // 1. Tiêu đề Bước (VD: "Bước 1: Tạo Repository...")
                 if (/^Bước\s+\d+[:.-]?/i.test(trimmed)) {
                     htmlOutput.push(`
                         <div class="mt-5 first:mt-0 mb-2 bg-blue-50/80 dark:bg-blue-900/25 border-l-4 border-blue-600 px-3.5 py-2.5 rounded-r-xl">
                             <h3 class="font-bold text-blue-900 dark:text-blue-200 text-base">${formattedLine}</h3>
                         </div>
                     `);
-                }
-                // 2. Danh sách đánh số (VD: "1. Truy cập github.com...")
-                else if (/^(\d+)\.\s+(.*)/.test(trimmed)) {
+                } else if (/^(\d+)\.\s+(.*)/.test(trimmed)) {
                     const match = trimmed.match(/^(\d+)\.\s+(.*)/);
                     const num = match[1];
                     const body = formatInlineStyles(escapeHtml(match[2]));
@@ -865,9 +896,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                             <div class="flex-1">${body}</div>
                         </div>
                     `);
-                }
-                // 3. Danh sách gạch đầu dòng con (VD: "- Đổi từ None sang main")
-                else if (/^[-•*]\s+(.*)/.test(trimmed)) {
+                } else if (/^[-•*]\s+(.*)/.test(trimmed)) {
                     const match = trimmed.match(/^[-•*]\s+(.*)/);
                     const body = formatInlineStyles(escapeHtml(match[1]));
                     htmlOutput.push(`
@@ -876,9 +905,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                             <div class="flex-1">${body}</div>
                         </div>
                     `);
-                }
-                // 4. Đoạn văn bản thông thường
-                else {
+                } else {
                     htmlOutput.push(`<p class="pl-1">${formattedLine}</p>`);
                 }
             });
@@ -886,15 +913,11 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             return htmlOutput.join('');
         }
 
-        // Định dạng chữ đậm **text**
         function formatInlineStyles(escapedText) {
             return escapedText
                 .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900 dark:text-white">$1</strong>');
         }
 
-        /**
-- SAO CHÉP NỘI DUNG VĂN BẢN (Tương thích tốt trong iframe & thiết bị di động)
-         */
         window.copyGuideContent = function(id) {
             const guide = guides.find(g => g.id === id);
             if (!guide) return;
@@ -919,7 +942,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         };
 
         /**
-- QUẢN LÝ MODAL THÊM / SỬA / XÓA
+         * QUẢN LÝ MODAL THÊM / SỬA / XÓA / MẬT KHẨU
          */
         window.openAddModal = function() {
             modalTitle.innerHTML = '<span class="w-2 h-6 bg-blue-600 rounded-full"></span> Thêm hướng dẫn mới';
@@ -955,8 +978,22 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             deleteConfirmModal.classList.add('hidden');
         }
 
+        function openPasswordModal() {
+            editCodePasswordInput.value = '';
+            editCodePasswordInput.type = 'password';
+            editCodePasswordError.classList.add('hidden');
+            editCodePasswordModal.classList.remove('hidden');
+            setTimeout(() => editCodePasswordInput.focus(), 50);
+        }
+
+        function closePasswordModal() {
+            editCodePasswordModal.classList.add('hidden');
+            editCodePasswordInput.value = '';
+            editCodePasswordError.classList.add('hidden');
+        }
+
         /**
-- XUẤT & NHẬP DỮ LIỆU JSON (BACKUP / RESTORE)
+         * XUẤT & NHẬP DỮ LIỆU JSON (BACKUP / RESTORE)
          */
         function exportGuidesToJson() {
             const dataStr = JSON.stringify(guides, null, 2);
@@ -985,8 +1022,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                         throw new Error('Định dạng tệp không hợp lệ');
                     }
 
-                    // Gộp dữ liệu mới mà không làm trùng ID
-                    let addedCount = 0;
                     imported.forEach(item => {
                         if (item.title && item.content) {
                             const existsIndex = guides.findIndex(g => g.id === item.id);
@@ -997,7 +1032,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                                     ...item,
                                     id: item.id || 'guide-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5)
                                 });
-                                addedCount++;
                             }
                         }
                     });
@@ -1005,7 +1039,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                     saveGuides();
                     renderAll();
                     showToast(`Đã nhập dữ liệu thành công (${imported.length} bài)!`, 'success');
-                    // Đồng bộ toàn bộ danh sách vừa nhập lên Google Sheets
                     pushAllGuidesToSheets(false);
                 } catch (err) {
                     showToast('Tệp JSON không hợp lệ hoặc bị lỗi!', 'error');
@@ -1015,11 +1048,40 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         }
 
         /**
-- THIẾT LẬP SỰ KIỆN
+         * THIẾT LẬP SỰ KIỆN
          */
         function setupEventListeners() {
             // Đổi theme
             document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+            // Nút Edit code HTML có mật khẩu bảo vệ
+            document.getElementById('editCodeHtmlBtn').addEventListener('click', openPasswordModal);
+            document.getElementById('closePasswordModalBtn').addEventListener('click', closePasswordModal);
+            document.getElementById('cancelPasswordModalBtn').addEventListener('click', closePasswordModal);
+
+            // Ẩn/hiện ký tự mật khẩu
+            document.getElementById('togglePasswordVisibilityBtn').addEventListener('click', () => {
+                editCodePasswordInput.type = editCodePasswordInput.type === 'password' ? 'text' : 'password';
+                editCodePasswordInput.focus();
+            });
+
+            // Kiểm tra mật khẩu khi submit form
+            editCodePasswordForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const entered = editCodePasswordInput.value;
+
+                if (entered === EDIT_CODE_PASSWORD) {
+                    closePasswordModal();
+                    if (!EDIT_CODE_URL || EDIT_CODE_URL === 'THAY_LINK_CUA_BAN_VAO_DAY') {
+                        showToast('Bạn chưa gán đường link vào biến EDIT_CODE_URL trong code!', 'error');
+                        return;
+                    }
+                    window.open(EDIT_CODE_URL, '_blank', 'noopener,noreferrer');
+                } else {
+                    editCodePasswordError.classList.remove('hidden');
+                    editCodePasswordInput.select();
+                }
+            });
 
             // Nút đồng bộ lại ngay từ Google Sheets
             document.getElementById('syncNowBtn').addEventListener('click', () => {
@@ -1089,7 +1151,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                 let savedItem = null;
 
                 if (id) {
-                    // Cập nhật bài đã có
                     const idx = guides.findIndex(g => g.id === id);
                     if (idx !== -1) {
                         savedItem = {
@@ -1103,7 +1164,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                         showToast('Đã cập nhật bài hướng dẫn!', 'success');
                     }
                 } else {
-                    // Tạo bài mới
                     savedItem = {
                         id: 'guide-' + Date.now(),
                         title,
@@ -1119,7 +1179,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                 closeEditorModal();
                 renderAll();
 
-                // Đẩy thay đổi lên Google Sheets
                 if (savedItem) {
                     postToSheets({ action: 'save', item: savedItem });
                 }
@@ -1136,7 +1195,6 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                     renderAll();
                     showToast('Đã xóa bài hướng dẫn.', 'info');
 
-                    // Xóa dòng tương ứng trên Google Sheets
                     postToSheets({ action: 'delete', id: targetId });
                 }
             });
@@ -1179,7 +1237,7 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         }
 
         /**
-- TIỆN ÍCH HIỂN THỊ THÔNG BÁO & FORMAT
+         * TIỆN ÍCH HIỂN THỊ THÔNG BÁO & FORMAT
          */
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
