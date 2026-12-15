@@ -98,17 +98,38 @@
 
             <!-- Các nút chức năng chính -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Nút Sao lưu / Phục hồi -->
+                <!-- Huy hiệu Trạng thái Đồng bộ Google Sheets & Nút Tải lại -->
+                <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-700/70 px-2.5 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-600/70">
+                    <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span id="syncStatusText" class="text-[11px] font-medium text-slate-600 dark:text-slate-300 hidden md:inline">Đã đồng bộ</span>
+                    <button id="syncNowBtn" title="Tải dữ liệu mới nhất từ Google Sheets"
+                        class="p-1 rounded-lg text-slate-500 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400 hover:bg-white dark:hover:bg-slate-600 transition-colors">
+                        <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Nút Sao lưu / Phục hồi & Cài đặt Sheets -->
                 <div class="relative" id="backupDropdownContainer">
-                    <button id="backupMenuBtn" title="Sao lưu & Phục hồi dữ liệu"
+                    <button id="backupMenuBtn" title="Dữ liệu & Kết nối Google Sheets"
                         class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5 text-sm font-medium">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                         </svg>
                         <span class="hidden md:inline">Dữ liệu</span>
                     </button>
-                    <!-- Menu thả xuống Backup/Restore -->
-                    <div id="backupDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 fade-in">
+                    <!-- Menu thả xuống Backup/Restore & Google Sheets -->
+                    <div id="backupDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 fade-in">
+                        <button id="openSheetsSettingsBtn" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700/60 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 font-medium">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+                            Kết nối Google Sheets
+                        </button>
+                        <button id="pushAllToSheetsBtn" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700/60 flex items-center gap-2.5 text-slate-700 dark:text-slate-200">
+                            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                            Đẩy toàn bộ lên Sheets
+                        </button>
+                        <div class="my-1 border-t border-slate-100 dark:border-slate-700"></div>
                         <button id="exportJsonBtn" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700/60 flex items-center gap-2.5 text-slate-700 dark:text-slate-200">
                             <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             Xuất sao lưu (.JSON)
@@ -228,47 +249,42 @@
                             </div>
                         </div>
 
-                        <textarea id="guideContentInput" rows="10" required
-                            placeholder="Dán nội dung hướng dẫn vào đây... Nếu bị ngắt dòng lộn xộn do copy từ PDF/Zalo, hãy bấm nút 'Làm sạch văn bản dán' ở góc trên!"
-                            class="w-full p-3.5 text-sm leading-relaxed bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-sans"></textarea>
-                        
-                        <div class="text-[11px] text-slate-400 mt-1.5 space-y-0.5">
-                            <p>• Gõ <span class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">Bước 1: ...</span> để tự tạo tiêu đề bước nổi bật.</p>
-                            <p>• Dùng <span class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded font-medium text-slate-600 dark:text-slate-300">**chữ đậm**</span> để nhấn mạnh nút bấm hoặc tên tệp.</p>
-                        </div>
+    <!-- Modal Cài đặt Kết nối Google Sheets -->
+    <div id="sheetsSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 max-w-lg w-full rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden fade-in">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+                <h3 class="font-bold text-base text-slate-800 dark:text-white flex items-center gap-2">
+                    <span class="w-2 h-5 bg-emerald-500 rounded-full"></span>
+                    Cài đặt đồng bộ Google Sheets
+                </h3>
+                <button type="button" id="closeSheetsModalBtn" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        Google Apps Script Web App URL
+                    </label>
+                    <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all">
+                    <p class="text-[11px] text-slate-400 mt-1.5">
+                        Ứng dụng đã được gắn sẵn URL mặc định của bạn. Mọi thay đổi (thêm, sửa, xóa) sẽ tự động đồng bộ trực tiếp với bảng tính <strong>SoTayHuongDan_DB</strong>.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" id="resetDefaultUrlBtn" class="px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                        Khôi phục URL mặc định
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="cancelSheetsModalBtn" class="px-4 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">
+                            Đóng
+                        </button>
+                        <button type="button" id="saveScriptUrlBtn" class="px-4 py-2 text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition-colors">
+                            Lưu & Đồng bộ ngay
+                        </button>
                     </div>
                 </div>
-
-                <!-- Chân modal cố định luôn hiển thị rõ nút Hủy bỏ và Lưu hướng dẫn -->
-                <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/80 flex items-center justify-end gap-2.5 shrink-0">
-                    <button type="button" id="cancelModalBtn"
-                        class="px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 rounded-xl transition-colors">
-                        Hủy bỏ
-                    </button>
-                    <button type="submit"
-                        class="px-5 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm shadow-blue-600/20 transition-all">
-                        Lưu hướng dẫn
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Xác nhận Xóa (Thay thế confirm() mặc định) -->
-    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 max-w-sm w-full rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-700 fade-in">
-            <div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center mb-4">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-            </div>
-            <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-1">Xóa bài hướng dẫn này?</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Hành động này không thể hoàn tác. Bạn chắc chắn muốn xóa chứ?</p>
-            <div class="flex items-center justify-end gap-2.5">
-                <button id="cancelDeleteBtn" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">
-                    Giữ lại
-                </button>
-                <button id="confirmDeleteBtn" class="px-4 py-2 text-sm font-medium bg-red-600 hover:bg-red-700 text-white rounded-xl transition-colors">
-                    Xóa vĩnh viễn
-                </button>
             </div>
         </div>
     </div>
@@ -277,6 +293,12 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
+        /**
+         * CẤU HÌNH ĐỒNG BỘ GOOGLE SHEETS (APPS SCRIPT WEB APP URL)
+         */
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYGTIbNzAzvBiiEm93OKD6imGmLyKYT5CeENWTA5blRGov2YZd3FtOrPrBLmEvev10Sg/exec';
+        const SCRIPT_URL_KEY = 'so_tay_quy_trinh_script_url';
+
         /**
          * DỮ LIỆU MẪU MẶC ĐỊNH
          * Bao gồm bài hướng dẫn đưa web lên GitHub Pages của người dùng đã được chuẩn hóa sạch đẹp
@@ -350,6 +372,125 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
         const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
 
+        // Sheets Sync Elements
+        const syncStatusDot = document.getElementById('syncStatusDot');
+        const syncStatusText = document.getElementById('syncStatusText');
+        const syncIcon = document.getElementById('syncIcon');
+        const sheetsSettingsModal = document.getElementById('sheetsSettingsModal');
+        const scriptUrlInput = document.getElementById('scriptUrlInput');
+
+        /**
+         * LẤY URL GOOGLE APPS SCRIPT ĐANG HOẠT ĐỘNG
+         */
+        function getScriptUrl() {
+            const customUrl = localStorage.getItem(SCRIPT_URL_KEY);
+            return (customUrl && customUrl.trim()) ? customUrl.trim() : DEFAULT_SCRIPT_URL;
+        }
+
+        /**
+         * CẬP NHẬT TRẠNG THÁI ĐỒNG BỘ TRÊN HEADER
+         */
+        function setSyncStatus(state, customText) {
+            if (!syncStatusDot || !syncStatusText || !syncIcon) return;
+
+            syncStatusDot.className = 'w-2 h-2 rounded-full shrink-0 transition-colors';
+            syncIcon.classList.remove('animate-spin');
+
+            if (state === 'syncing') {
+                syncStatusDot.classList.add('bg-amber-400', 'animate-pulse');
+                syncStatusText.textContent = customText || 'Đang đồng bộ...';
+                syncIcon.classList.add('animate-spin');
+            } else if (state === 'synced') {
+                syncStatusDot.classList.add('bg-emerald-500');
+                syncStatusText.textContent = customText || 'Đã đồng bộ Sheets';
+            } else if (state === 'error') {
+                syncStatusDot.classList.add('bg-red-500');
+                syncStatusText.textContent = customText || 'Offline / Lỗi mạng';
+            }
+        }
+
+        /**
+         * ĐỒNG BỘ HAI CHIỀU VỚI GOOGLE SHEETS
+         */
+        async function fetchGuidesFromSheets(showNotify = false) {
+            const url = getScriptUrl();
+            if (!url) return;
+
+            setSyncStatus('syncing', 'Đang tải từ Sheets...');
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const result = await response.json();
+
+                if (result.status === 'success' && Array.isArray(result.data)) {
+                    if (result.data.length > 0) {
+                        // Sắp xếp bài mới cập nhật lên đầu
+                        guides = result.data.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+                        saveGuides();
+                        renderAll();
+                        setSyncStatus('synced', 'Đã đồng bộ Sheets');
+                        if (showNotify) showToast(`Đã tải ${guides.length} hướng dẫn từ Google Sheets!`, 'success');
+                    } else {
+                        // Nếu Sheets chưa có dữ liệu, tự động đẩy dữ liệu cục bộ hiện tại lên Sheets
+                        setSyncStatus('synced', 'Sheets trống - Đang khởi tạo...');
+                        await pushAllGuidesToSheets(false);
+                        if (showNotify) showToast('Đã khởi tạo dữ liệu lên Google Sheets!', 'success');
+                    }
+                } else {
+                    throw new Error(result.message || 'Phản hồi không hợp lệ từ Apps Script');
+                }
+            } catch (err) {
+                console.error('Lỗi tải dữ liệu từ Google Sheets:', err);
+                setSyncStatus('error', 'Offline / Chưa đồng bộ');
+                if (showNotify) {
+                    showToast('Không thể kết nối Google Sheets. Đang dùng dữ liệu lưu trên máy.', 'error');
+                }
+            }
+        }
+
+        async function postToSheets(payload) {
+            const url = getScriptUrl();
+            if (!url) return false;
+
+            setSyncStatus('syncing', 'Đang lưu lên Sheets...');
+            try {
+                // Sử dụng text/plain;charset=utf-8 để tránh CORS preflight OPTIONS với Google Apps Script
+                const response = await fetch(url, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    setSyncStatus('synced', 'Đã lưu lên Sheets');
+                    return true;
+                } else {
+                    throw new Error(result.message || 'Lỗi lưu dữ liệu');
+                }
+            } catch (err) {
+                console.error('Lỗi gửi dữ liệu lên Google Sheets:', err);
+                setSyncStatus('error', 'Lỗi đồng bộ Sheets');
+                showToast('Đã lưu trên máy, nhưng chưa đồng bộ được lên Google Sheets!', 'error');
+                return false;
+            }
+        }
+
+        async function pushAllGuidesToSheets(showNotify = true) {
+            const ok = await postToSheets({
+                action: 'syncAll',
+                items: guides
+            });
+            if (ok && showNotify) {
+                showToast(`Đã đẩy toàn bộ ${guides.length} bài lên Google Sheets!`, 'success');
+            }
+        }
+
         /**
          * KHỞI TẠO ỨNG DỤNG
          */
@@ -358,6 +499,8 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
             loadGuides();
             setupEventListeners();
             renderAll();
+            // Tự động kéo dữ liệu mới nhất từ Google Sheets ngay khi mở trang
+            fetchGuidesFromSheets(false);
         }
 
         /**
@@ -814,6 +957,8 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
                     saveGuides();
                     renderAll();
                     showToast(`Đã nhập dữ liệu thành công (${imported.length} bài)!`, 'success');
+                    // Đồng bộ toàn bộ danh sách vừa nhập lên Google Sheets
+                    pushAllGuidesToSheets(false);
                 } catch (err) {
                     showToast('Tệp JSON không hợp lệ hoặc bị lỗi!', 'error');
                 }
@@ -827,6 +972,46 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
         function setupEventListeners() {
             // Đổi theme
             document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+            // Nút đồng bộ lại ngay từ Google Sheets
+            document.getElementById('syncNowBtn').addEventListener('click', () => {
+                fetchGuidesFromSheets(true);
+            });
+
+            // Modal cài đặt kết nối Google Sheets
+            document.getElementById('openSheetsSettingsBtn').addEventListener('click', () => {
+                scriptUrlInput.value = getScriptUrl();
+                sheetsSettingsModal.classList.remove('hidden');
+            });
+
+            document.getElementById('closeSheetsModalBtn').addEventListener('click', () => {
+                sheetsSettingsModal.classList.add('hidden');
+            });
+
+            document.getElementById('cancelSheetsModalBtn').addEventListener('click', () => {
+                sheetsSettingsModal.classList.add('hidden');
+            });
+
+            document.getElementById('resetDefaultUrlBtn').addEventListener('click', () => {
+                scriptUrlInput.value = DEFAULT_SCRIPT_URL;
+                localStorage.removeItem(SCRIPT_URL_KEY);
+                showToast('Đã khôi phục về URL mặc định!', 'info');
+            });
+
+            document.getElementById('saveScriptUrlBtn').addEventListener('click', () => {
+                const newUrl = scriptUrlInput.value.trim();
+                if (!newUrl) {
+                    showToast('Vui lòng nhập đường dẫn Web App URL!', 'error');
+                    return;
+                }
+                localStorage.setItem(SCRIPT_URL_KEY, newUrl);
+                sheetsSettingsModal.classList.add('hidden');
+                fetchGuidesFromSheets(true);
+            });
+
+            document.getElementById('pushAllToSheetsBtn').addEventListener('click', () => {
+                pushAllGuidesToSheets(true);
+            });
 
             // Mở modal thêm mới
             document.getElementById('addNewBtn').addEventListener('click', openAddModal);
@@ -853,46 +1038,58 @@ Bước 2: Tự động làm sạch trong Sổ Tay Quy Trình
 
                 if (!title || !content) return;
 
+                let savedItem = null;
+
                 if (id) {
                     // Cập nhật bài đã có
                     const idx = guides.findIndex(g => g.id === id);
                     if (idx !== -1) {
-                        guides[idx] = {
+                        savedItem = {
                             ...guides[idx],
                             title,
                             content,
                             updatedAt: new Date().toISOString()
                         };
+                        guides[idx] = savedItem;
                         selectedGuideId = id;
                         showToast('Đã cập nhật bài hướng dẫn!', 'success');
                     }
                 } else {
                     // Tạo bài mới
-                    const newGuide = {
+                    savedItem = {
                         id: 'guide-' + Date.now(),
                         title,
                         content,
                         updatedAt: new Date().toISOString()
                     };
-                    guides.unshift(newGuide);
-                    selectedGuideId = newGuide.id;
+                    guides.unshift(savedItem);
+                    selectedGuideId = savedItem.id;
                     showToast('Đã thêm bài hướng dẫn mới!', 'success');
                 }
 
                 saveGuides();
                 closeEditorModal();
                 renderAll();
+
+                // Đẩy thay đổi lên Google Sheets
+                if (savedItem) {
+                    postToSheets({ action: 'save', item: savedItem });
+                }
             });
 
             // Xác nhận xóa
             cancelDeleteBtn.addEventListener('click', closeDeleteModal);
             confirmDeleteBtn.addEventListener('click', () => {
                 if (guideToDeleteId) {
-                    guides = guides.filter(g => g.id !== guideToDeleteId);
+                    const targetId = guideToDeleteId;
+                    guides = guides.filter(g => g.id !== targetId);
                     saveGuides();
                     closeDeleteModal();
                     renderAll();
                     showToast('Đã xóa bài hướng dẫn.', 'info');
+
+                    // Xóa dòng tương ứng trên Google Sheets
+                    postToSheets({ action: 'delete', id: targetId });
                 }
             });
 
